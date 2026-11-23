@@ -1,18 +1,19 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Command\Cms\CmsEditCommand;
 use App\Form\Type\Cms\CmsEditType;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Form\FormFactoryInterface;
 use Twig\Environment;
 
-class CmsEditFormSubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::CONTROLLER)]
+class CmsEditFormListener
 {
   public function __construct(
     private readonly Environment $twig,
@@ -23,7 +24,9 @@ class CmsEditFormSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelController(ControllerEvent $event):void
+  public function __invoke(
+    ControllerEvent $event,
+  ):void
   {
     $request = $event->getRequest();
 
@@ -69,12 +72,5 @@ class CmsEditFormSubscriber implements EventSubscriberInterface
     $cms_edit_form = $this->form_factory->create(CmsEditType::class, $command);
 
     $this->twig->addGlobal('cms_edit_form', $cms_edit_form->createView());
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::CONTROLLER => 'onKernelController',
-    ];
   }
 }

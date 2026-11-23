@@ -1,12 +1,13 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-class CorsSubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::RESPONSE)]
+class CorsListener
 {
   public function __construct(
     private readonly string $env_s3_url
@@ -14,18 +15,13 @@ class CorsSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelResponse(ResponseEvent $event):void
+  public function __invoke(
+    ResponseEvent $event,
+  ):void
   {
     $response = $event->getResponse();
 
     $allow_origin = rtrim($this->env_s3_url, '/');
     $response->headers->set('Access-Control-Allow-Origin', $allow_origin);
-  }
-
-  public static function getSubscribedEvents(): array
-  {
-    return [
-      KernelEvents::RESPONSE => 'onKernelResponse',
-    ];
   }
 }

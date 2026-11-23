@@ -82,7 +82,9 @@
           <td>
             <div class="pull-right">
             {%- if config_bool('transactions.enabled', su_schema())
-              and (pp_has_role('admin') or not su_is_owner(id))  -%}
+              and (pp_has_role('admin') 
+              or (pp_has_role('user') and not su_is_owner(id))
+                or not su_is_system_self())  -%}
 
               <a href="{{- path('transactions_add', su_ary()|merge({'tuid': id, 'tus': schema})) -}}"
                 class="btn btn-warning"

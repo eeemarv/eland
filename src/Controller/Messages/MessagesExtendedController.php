@@ -39,6 +39,18 @@ class MessagesExtendedController extends AbstractController
         priority: 20,
     )]
 
+    #[SchemaRoute(
+        access_level: AccessLevel::User,
+        module: AppModule::Messages,
+        is_self: false,
+        path: '/messages/extended/user/{user_id}',
+        name: 'messages_extended_user',
+        methods: ['GET'],
+        requirements: [
+          'user_id' => '%assert.id%',
+        ]
+    )]    
+
     public function __invoke(
         Request $request,
         Db $db,
@@ -49,7 +61,8 @@ class MessagesExtendedController extends AbstractController
         LinkRender $link_render,
         PageParamsService $pp,
         SessionUserService $su,
-        string $env_s3_url
+        string $env_s3_url,
+        int|null $user_id = null,
     ):Response
     {
 
@@ -57,6 +70,7 @@ class MessagesExtendedController extends AbstractController
           config_id: 'messages.fields.expires_at.enabled',
           schema: $pp->schema_o(),
         );
+    
         $category_enabled = $config_service->get_bool(
           config_id: 'messages.fields.category.enabled',
           schema: $pp->schema_o(),
@@ -197,6 +211,18 @@ class MessagesExtendedController extends AbstractController
             $out .= '</div>';
         }
 
+        if ($_is_self)
+        {
+          $guest_fallback = [
+            'route' =>  'messages_extended',
+            'params'  => [
+              'schema'  => $pp->schema(),
+              'role_short'  => 'g',
+              'uid' => $su->id(),
+            ]  
+          ];
+        }
+
         return $this->render('messages/messages_extended.html.twig', [
             'data_list_raw'         => $out,
             'bulk_actions_raw'      => '',
@@ -210,6 +236,7 @@ class MessagesExtendedController extends AbstractController
             'msgs_filter_collapse'  => $filter_collapse,
             'count_ary'             => $count_ary,
             'cat_count_ary'         => $cat_count_ary,
+            'guest_fallback'        => $guest_fallback ?? null,
         ]);
     }
 }

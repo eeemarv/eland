@@ -1,3 +1,5 @@
+{%- set back = app.session.get(schema ~ ':last') -%}
+
 {%- embed 'embed/menu_dropdown.html.twig' -%}
   {%- block menu_class %} bg-info{%- endblock menu_class -%}
   {%- block label -%}
@@ -16,7 +18,13 @@
     </li>
 
     <li{%- if pp_has_role('user') %} class="active-group"{%- endif -%}>
-      <a href="{{- path(route|fallback_route(schema), all_params|merge({'role_short': 'u'})) -}}">
+
+      {%- set u_path  = 'u' in access_allowed
+        ? path(route, all_params|merge({'role_short': 'u'})) 
+        : path(route|fallback_route(schema), all_params|merge({'role_short': 'u'}))
+      -%}
+
+      <a href="{{-  u_path -}}">
         <twig:ux:icon name="lucide:user"/>
         &nbsp;
         {{- 'modus.user'|trans -}}
@@ -25,7 +33,15 @@
 
     {%- if config_bool('intersystem.enabled') -%}
       <li{%- if pp_has_role('guest') %} class="active-group"{%- endif -%}>
-        <a href="{{- path(route|fallback_route(schema), all_params|merge({'role_short': 'g'})) -}}">
+
+      {%- set g_path  = guest_fallback is defined and guest_fallback is not null 
+        ? path(guest_fallback.route, guest_fallback.params)
+        : 'g' in access_allowed
+        ? path(route, all_params|merge({'role_short': 'g'})) 
+        : path(route|fallback_route(schema), all_params|merge({'role_short': 'g'}))
+      -%}
+
+        <a href="{{- g_path -}}">
           <twig:ux:icon name="lucide:share-2"/>
           &nbsp;
           {{- 'modus.guest'|trans -}}

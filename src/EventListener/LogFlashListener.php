@@ -1,16 +1,17 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Service\PageParamsService;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class LogFlashSubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::CONTROLLER)]
+class LogFlashListener
 {
   public function __construct(
     private readonly PageParamsService $pp,
@@ -20,7 +21,9 @@ class LogFlashSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelController(ControllerEvent $event):void
+  public function __invoke(
+    ControllerEvent $event,
+  ):void
   {
     $request = $event->getRequest();
 
@@ -174,12 +177,5 @@ class LogFlashSubscriber implements EventSubscriberInterface
       message: $log_msg,
       context: $log_ary
     );
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::CONTROLLER => 'onKernelController',
-    ];
   }
 }

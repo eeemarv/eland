@@ -23,8 +23,11 @@ class PageParamsService
 	private bool $is_guest;
 	private bool $is_anonymous;
 
-  private string $access_level;
+  private int $access_level;
+  private string $access_role;
+  private array $access_allowed;
   private string $module; 
+  private string|null $sub_module; 
 
 	private string|null $org_schema;
 	private string $route;
@@ -41,11 +44,15 @@ class PageParamsService
 	private function init():void
 	{
 		$this->request = $this->request_stack->getCurrentRequest();
-		$this->route = $this->request->attributes->get('_route');
-		$this->access_level = $this->request->attributes->get('_access_level');
-		$this->module = $this->request->attributes->get('_module');
+    $attributes = $this->request->attributes;
+		$this->route = $attributes->get('_route');
+		$this->access_level = $attributes->get('_access_level');
+		$this->access_role = $attributes->get('_access_role');
+		$this->access_allowed = $attributes->get('_access_allowed', []);
+		$this->module = $attributes->get('_module');
+		$this->sub_module = $attributes->get('_sub_module');
 
-		$this->role_short = $this->request->attributes->get('role_short');
+		$this->role_short = $attributes->get('role_short');
 
     switch ($this->role_short)
     {
@@ -73,7 +80,7 @@ class PageParamsService
 		$this->is_guest = $this->role === 'guest';
 		$this->is_anonymous = $this->role === 'anonymous';
 
-		$this->schema = $this->request->attributes->get('schema');
+		$this->schema = $attributes->get('schema');
 
 		if (!$this->schema)
 		{
@@ -178,13 +185,31 @@ class PageParamsService
 		return $this->role_short;
 	}
 
-	public function access_level():string
+	public function access_level():int
 	{
     if (!isset($this->route))
     {
       $this->init();
     }
 		return $this->access_level;
+	}
+
+  public function access_role():string
+	{
+    if (!isset($this->route))
+    {
+      $this->init();
+    }
+		return $this->access_role;
+	}
+
+  public function access_allowed():array
+	{
+    if (!isset($this->route))
+    {
+      $this->init();
+    }
+		return $this->access_allowed;
 	}
 
 	public function module():string
@@ -194,6 +219,15 @@ class PageParamsService
       $this->init();
     }
 		return $this->module;
+	}
+
+	public function sub_module():string|null
+	{
+    if (!isset($this->route))
+    {
+      $this->init();
+    }
+		return $this->sub_module;
 	}
 
 	public function is_admin():bool

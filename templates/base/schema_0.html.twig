@@ -24,6 +24,6 @@
 	{%- if config_str('system.website_url') -%}
 		{{- config_str('system.website_url') -}}
 	{%- else -%}
-		{{- path('home', {}|pp) -}}
+		{{- path('home', {'schema': schema}) -}}
 	{%- endif -%}
 {%- endblock -%}

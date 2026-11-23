@@ -13,6 +13,8 @@ class SchemaRoute extends Route
     string $path,
     string $name,
     RouteModuleInterface $module,
+    string|null $parent_route = null,
+    string|null $breadcrumb_title = null, 
     bool|null $is_self = null,
     string|null $mode = null, 
     array $requirements = [],
@@ -33,47 +35,43 @@ class SchemaRoute extends Route
     $path_prefix = '/{schema}/';
 
     $defaults['_access_level'] = $access_level->value;
+    $defaults['_access_role'] = $access_level->get_role();
 
     if ($access_level !== AccessLevel::Anonymous) 
     {
       $path_prefix .= '{role_short}/';
       $allowed_role_short_ary = $access_level->get_allowed_role_short_ary();     
       $requirements['role_short'] = implode('|', $allowed_role_short_ary);
+      $defaults['_access_allowed'] = $allowed_role_short_ary;
     }
 
     $path = $path_prefix . ltrim($path, '/');
 
-    if (isset($module) && is_string($module))
+    $module_chain = [];
+    $module_config_ids = [];
+
+    for ($current = $module; $current !== null; $current = $current->get_parent()) 
     {
-      $defaults['_module'] = $module;
+      $module_chain[] = (string) $current->value;
+      $config_id = $current->get_config_id();
+
+      if (isset($config_id)) 
+      {
+        $module_config_ids[$config_id] = (string) $current->value;
+      }
     }
-    else if (isset($module) && $module instanceof RouteModuleInterface)
+
+    $defaults['_module_chain'] = array_reverse($module_chain);
+    $defaults['_module_config_ids'] = array_reverse($module_config_ids, true);
+    
+    if (isset($defaults['_module_chain'][0]))
     {
-      $module_chain = [];
-      $module_config_ids = [];
+      $defaults['_module'] = $defaults['_module_chain'][0];
+    }
 
-      for ($current = $module; $current !== null; $current = $current->get_parent()) 
-      {
-        $module_chain[] = (string) $current->value;
-        $config_id = $current->get_config_id();
-        if (isset($config_id)) 
-        {
-          $module_config_ids[$config_id] = (string) $current->value;
-        }
-      }
-
-      $defaults['_module_chain'] = array_reverse($module_chain);
-      $defaults['_module_config_ids'] = array_reverse($module_config_ids, true);
-      
-      if (isset($defaults['_module_chain'][0]))
-      {
-        $defaults['_module'] = $defaults['_module_chain'][0];
-      }
-
-      if (isset($defaults['_module_chain'][1]))
-      {
-        $defaults['_sub_module'] = $defaults['_module_chain'][0];
-      }
+    if (isset($defaults['_module_chain'][1]))
+    {
+      $defaults['_sub_module'] = $defaults['_module_chain'][0];
     }
 
     if (isset($is_self))
@@ -84,6 +82,16 @@ class SchemaRoute extends Route
     if (isset($mode))
     {
       $defaults['_mode'] = $mode;
+    }
+
+    if (isset($parent_route))
+    {
+      $default['_parent_route'] = $parent_route;
+    }
+
+    if (isset($breadcrumb_title))
+    {
+      $default['_breadcrumb_title'] = $breadcrumb_title; 
     }
 
     parent::__construct(

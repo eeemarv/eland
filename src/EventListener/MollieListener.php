@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Form\Type\Mollie\MollieCheckoutType;
 use App\Repository\MollieRepository;
@@ -8,7 +8,7 @@ use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\UserCacheService;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -16,7 +16,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Uid\Uuid;
 use Twig\Environment;
 
-class MollieSubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::CONTROLLER)]
+class MollieListener
 {
   public function __construct(
     private readonly UrlGeneratorInterface $url_generator,
@@ -31,7 +32,9 @@ class MollieSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelController(ControllerEvent $event):void
+  public function __invoke(
+    ControllerEvent $event,
+  ):void
   {
     $request = $event->getRequest();
 
@@ -117,12 +120,5 @@ class MollieSubscriber implements EventSubscriberInterface
     }
 
     $this->twig->addGlobal('mollie_checkout_ary', $mollie_checkout_ary);
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::CONTROLLER => 'onKernelController',
-    ];
   }
 }

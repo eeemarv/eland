@@ -1,0 +1,164 @@
+calendar: Kalender
+calendar_add: Toevoegen
+calendar_del: Verwijderen
+calendar_edit: Aanpassen
+calendar_list: Kalender
+
+categories: Categorieën
+categories_add: toevoegen
+categories_edit: aanpassen
+categories_del: verwijderen
+
+chat: Chat
+
+config: Instellingen
+config_admin: Admin
+config_ext_url: Externe URL
+config_landing_page: Landingspagina
+config_logo: Logo
+config_logo_del: Verwijderen
+config_maintenance: Onderhoud
+config_modules: Modules
+config_mail: Email
+config_mail_addr: Email adressen
+config_name: Naam
+config_notifications: Meldingen
+
+contact_form: Contact
+contact_form_confirm: Verzonden
+
+contact_types: Types
+contact_types_add: Toevoegen
+contact_types_del: Verwijderen
+contact_types_edit: Aanpassen
+
+contacts: Contacten
+contacts_add: Toevoegen
+contacts_edit: Aanpassen
+contacts_del: Verwijderen
+
+docs: Documenten
+docs_add: Opladen
+docs_del: Verwijderen
+docs_edit: Aanpassen
+
+docs_map: Map
+docs_map_edit: Aanpassen
+
+export: Export
+
+forum: Forum
+forum_add_topic: Toevoegen
+forum_del_post: Reactie Verwijderen
+forum_del_topic: Verwijderen
+forum_edit_post: Reactie Aanpassen
+forum_edit_topic: Aanpassen
+forum_topic: Onderwerp
+
+home: Home
+
+index_contact_form: Contact
+index_contact_confirm: Bevestiging
+
+index: index
+login: Log In
+logout:  Log Uit
+
+logs: Logs
+
+messages: Vraag en Aanbod
+messages_add: Toevoegen
+messages_cleanup: Opruimen
+messages_del: Verwijderen
+messages_edit: Aanpassen
+messages_images_del: Verwijderen
+messages_modules: Modules
+messages_self: Persoonlijk
+messages_show: Bericht
+
+mollie: Mollie
+mollie_checkout: Checkout
+mollie_config: Config
+mollie_config_test_api_key: Test Api Key
+mollie_config_live_api_key: Live Api Key
+mollie_config_webhook_key: Webhook Key
+mollie_config_history: Historiek
+mollie_payments: Betaalverzoeken
+mollie_payments_add: Aanmaken
+
+news: Nieuws
+news_add: Toevoegen
+news_edit: Aanpassen
+news_del: Verwijderen
+news_show: Bericht
+news_sort: Sortering
+
+notifications: Meldingen
+
+password_reset: Paswoord
+password_reset_link_sent: Verzonden
+password_reset_confirm: Ingave
+password_reset_confirm_unvalid: Ongeldig
+password_reset_success: Succes
+
+register_form: Inschrijven
+register_form_confirm: Geslaagd
+register_form_link_sent: Verzonden
+
+support_form: Support
+
+tags: Tags
+tags_add: Toevoegen
+tags_del: Verwijderen
+tags_edit: Aanpassen
+
+transactions: Transacties
+transactions_add: Toevoegen   
+transactions_autominlimit: Auto Min
+transactions_currency: Munt
+transactions_edit_description: Omschrijving
+transactions_edit_service_stuff: Dienst/Spullen
+transactions_invitations_add: Uitnodiging
+transactions_invitations_config: Instellingen
+transactions_mass: Massa
+transactions_mass_many_to_one: Veel naar Eén
+transactions_mass_one_to_many: Eén naar Veel
+transactions_modules: Modules
+transactions_system_limits: Limieten
+transactions_leaving_eq: Equilibrium
+transactions_show: Transactie
+transactions_show_history: Historiek
+
+users: Leden
+users_account_code_edit: Code
+users_account_leaving_edit: Uitstapper
+users_account_limits_edit: Limieten
+users_active_edit: Actief
+users_add: Toevoegen
+users_admin_comments_edit: Admin Commentaar
+users_birthdate_edit: Geboortedatum
+users_comments_edit: Commentaar
+users_config_modules: Modules
+users_config_full_name: Volledige Naam
+users_config_leaving: Uitstappers
+users_config_new: Instappers
+users_config_periodic_mail: Periodiek Overzicht
+users_config_username: Gebruikersnaam
+users_del: Verwijderen
+users_edit: Aanpassen
+users_edit_self: Aanpassen
+users_full_name: Volledige Naam
+users_full_name_edit: Aanpassen
+users_hobbies_edit: Hobbies
+users_image_del: Afbeelding Verwijderen
+users_name_edit: Gebruikersnaam
+users_periodic_overview_edit: Periodiek Overzicht
+users_postcode_edit: Postcode
+users_list: Leden
+users_map: Kaart
+users_password_edit: Paswoord
+users_role_edit: Rol
+users_show: Profiel
+users_tags_assign: Tags
+users_tags_logs: Historiek
+

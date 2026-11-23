@@ -1,6 +1,7 @@
 
 {%- set route = app.request.attributes.get('_route') -%}
 {%- set module = app.request.attributes.get('_module') -%}
+{%- set access_allowed = app.request.attributes.get('_access_allowed') -%}
 {%- set route_params = app.request.attributes.get('_route_params') ?? [] -%}
 {%- set query_params = app.request.query.all() -%}
 {%- set all_params = route_params|merge(query_params) -%}

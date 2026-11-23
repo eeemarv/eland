@@ -32,6 +32,7 @@ class TransactionsAddController extends AbstractController
     module: AppModule::Transactions,
     path: '/transactions/add',
     name: 'transactions_add',
+    parent_route: 'transactions',
     methods: ['GET', 'POST'],
     priority: 10,
   )]

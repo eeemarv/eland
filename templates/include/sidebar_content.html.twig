@@ -3,7 +3,7 @@
 
     {%- if pp_role() == 'guest' and schema != su_schema() -%}
     <li class="active-group">
-      {%- set back = app.session.get('last:' ~ su_schema()) -%}
+      {%- set back = app.session.get(su_schema() ~ ':last') -%}
       {%- set back_path = back?.path ??
         path(route|fallback_route(su_schema()), {
         'schema': su_schema(),

@@ -1,15 +1,20 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Service\PageParamsService;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class AccessDeniedExceptionSubscriber implements EventSubscriberInterface
+#[AsEventListener(
+  event: ExceptionEvent::class,
+  priority: 1000,
+)]
+
+class AccessDeniedExceptionListener
 {
   public function __construct(
     private readonly UrlGeneratorInterface $url_generator,
@@ -18,7 +23,9 @@ class AccessDeniedExceptionSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onExceptionEvent(ExceptionEvent $event)
+  public function __invoke(
+    ExceptionEvent $event,
+  )
   {
     $exception = $event->getThrowable();
 
@@ -58,12 +65,5 @@ class AccessDeniedExceptionSubscriber implements EventSubscriberInterface
       $response = new RedirectResponse($redirect_url);
       $response->send();
     }
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      ExceptionEvent::class => ['onExceptionEvent', 1000],
-    ];
   }
 }

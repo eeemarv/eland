@@ -1,14 +1,22 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Event\ConsoleEvent;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-class LocaleSubscriber implements EventSubscriberInterface
+#[AsEventListener(
+  event: KernelEvents::REQUEST, 
+  method: 'on_kernel_request',
+)]
+#[AsEventListener(
+  event: ConsoleEvents::COMMAND, 
+  method: 'on_console_command',
+)]
+class LocaleListener
 {
   const LOCALES = [
     'nl'    => 'nl_NL.UTF-8',
@@ -32,13 +40,5 @@ class LocaleSubscriber implements EventSubscriberInterface
   public function on_console_command(ConsoleEvent $event):void
   {
     $this->set_locale('nl');
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::REQUEST    => 'on_kernel_request',
-      ConsoleEvents::COMMAND   => 'on_console_command',
-    ];
   }
 }

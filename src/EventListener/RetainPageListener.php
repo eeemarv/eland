@@ -1,14 +1,15 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-class RetainPageSubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::CONTROLLER)]
+class RetainPageListener
 {
   public function __construct(
     private readonly PageParamsService $pp,
@@ -17,7 +18,9 @@ class RetainPageSubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelController(ControllerEvent $event):void
+  public function __invoke(
+    ControllerEvent $event,
+  ):void
   {
     if (!$event->isMainRequest())
     {
@@ -62,12 +65,12 @@ class RetainPageSubscriber implements EventSubscriberInterface
       return;
     }
 
-    if ($this->pp->is_guest())
+    if (!$this->su->is_system_self())
     {
       return;
     }
 
-    if (!$this->su->is_system_self())
+    if ($this->pp->is_guest())
     {
       return;
     }
@@ -75,19 +78,12 @@ class RetainPageSubscriber implements EventSubscriberInterface
     $session = $request->getSession();
 
     $session->set(
-      name: 'last:' . $this->pp->schema(),
+      name: $this->pp->schema() . ':last',
       value: [
         'path'  => $request->getRequestUri(),
         'route' => $this->pp->route(),
         'role_short'  => $this->pp->role_short(),
       ],
     );
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::CONTROLLER => 'onKernelController',
-    ];
   }
 }

@@ -43,6 +43,18 @@ class TransactionsController extends AbstractController
     priority: 20,
   )]
 
+  #[SchemaRoute(
+    access_level: AccessLevel::Guest,
+    module: AppModule::Transactions,
+    is_self: false,
+    path: '/transactions/user/{user_id}',
+    name: 'transactions_self',
+    methods: ['GET', 'POST'],
+    requirements: [
+      'user_id' => '%assert.id%',
+    ]
+  )]
+
   public function __invoke(
     Request $request,
     bool $_is_self,
@@ -51,11 +63,14 @@ class TransactionsController extends AbstractController
     ConfigService $config_service,
     PageParamsService $pp,
     SessionUserService $su,
+    int|null $user_id = null,
   ):Response
   {
     if (!$request->isMethod('GET') && !$pp->is_admin())
     {
-      throw new BadRequestHttpException('POST not allowed');
+      throw new BadRequestHttpException(
+        'POST not allowed'
+      );
     }
 
     $service_stuff_enabled = $config_service->get_bool(
@@ -272,6 +287,18 @@ class TransactionsController extends AbstractController
     $transactions = $fetched_data['transactions'];
     $count_ary = $fetched_data['count_ary'];
 
+    if ($_is_self)
+    {
+      $guest_fallback = [
+        'route' =>  'transactions',
+        'params'  => [
+          'schema'  => $pp->schema(),
+          'role_short'  => 'g',
+          'uid' => $su->id(),
+        ]  
+      ];
+    }
+
     return $this->render('transactions/transactions_list.html.twig', [
       'sel'                   => $sel,
       'filter_form'           => $filter_form->createView(),
@@ -285,6 +312,7 @@ class TransactionsController extends AbstractController
       'pag_params'            => $pag_params,
       'transactions'          => $transactions,
       'count_ary'             => $count_ary,
+      'guest_fallback'        => $guest_fallback ?? null, 
     ]);
   }
 }

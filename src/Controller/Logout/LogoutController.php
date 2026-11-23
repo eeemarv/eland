@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 class LogoutController extends AbstractController
 {
   #[SchemaRoute(
-    access_level: AccessLevel::User,
+    access_level: AccessLevel::Guest,
     module: AppModule::Logout,
     path: '/logout',
     name: 'logout',

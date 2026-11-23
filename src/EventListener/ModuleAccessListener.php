@@ -26,8 +26,6 @@ class ModuleAccessListener
     RequestEvent $event,
   ): void
   {
-    error_log('POEHA');
-
     if (!$event->isMainRequest()) 
     {
       return;

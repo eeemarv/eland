@@ -1,15 +1,16 @@
 <?php declare(strict_types=1);
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use App\Repository\EmailSentRepository;
 use App\Service\SystemsService;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Uid\Uuid;
 
-class EmailVerifySubscriber implements EventSubscriberInterface
+#[AsEventListener(event: KernelEvents::CONTROLLER)]
+class EmailVerifyListener
 {
   public function __construct(
     private readonly EmailSentRepository $email_sent_repository,
@@ -18,7 +19,9 @@ class EmailVerifySubscriber implements EventSubscriberInterface
   {
   }
 
-  public function onKernelController(ControllerEvent $event):void
+  public function __invoke(
+    ControllerEvent $event,
+  ):void
   {
     $request = $event->getRequest();
 
@@ -84,12 +87,5 @@ class EmailVerifySubscriber implements EventSubscriberInterface
     );
 
     $request->query->remove('et');
-  }
-
-  public static function getSubscribedEvents():array
-  {
-    return [
-      KernelEvents::CONTROLLER => 'onKernelController',
-    ];
   }
 }
