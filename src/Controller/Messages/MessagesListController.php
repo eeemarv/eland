@@ -870,6 +870,7 @@ class MessagesListController extends AbstractController
               'schema'  => $pp->schema(),
               'role_short'  => 'g',
               'uid' => $su->id(),
+              'view'  => 'list',
             ]  
           ];
         }

@@ -28,6 +28,7 @@ class UsersShowController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Users,
+    parent: 'users',
     is_self: false,
     path: '/users/{id}/{status}',
     name: 'users_show',
@@ -44,6 +45,8 @@ class UsersShowController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Users,
+    parent: 'users',
+    alt_self_route: 'users_show',
     is_self: true,
     path: '/users/self/{status}',
     name: 'users_show_self',

@@ -17,4 +17,5 @@
   }) -}}
 {%- endblock form_a -%}
 
-{%- set cancel_route = 'news'|var_route -%}
+{%- set cancel_route = 'news' -%}
+{%- set cancel_route_params = {'view': news_view} -%}

@@ -23,6 +23,7 @@ class ForumTopicController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Forum,
+    parent: 'forum',
     path: '/forum/{id}',
     name: 'forum_topic',
     methods: ['GET', 'POST'],

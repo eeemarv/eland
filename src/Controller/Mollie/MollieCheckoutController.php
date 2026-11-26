@@ -26,6 +26,7 @@ class MollieCheckoutController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: UsersSubModule::Mollie,
+    parent: 'home',
     path: '/mollie/checkout/{checkout_token}',
     name: 'mollie_checkout',
     methods: ['GET', 'POST'],

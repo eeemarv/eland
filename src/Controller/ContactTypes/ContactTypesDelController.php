@@ -21,6 +21,7 @@ class ContactTypesDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: ContactsSubModule::ContactTypes,
+    parent: 'contact_types',
     path: '/contact-types/{id}/del',
     name: 'contact_types_del',
     methods: ['GET', 'POST'],

@@ -21,6 +21,7 @@ class NewsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::News,
+    parent: 'news_show',
     path: '/news/{id}/del',
     name: 'news_del',
     methods: ['GET', 'POST'],

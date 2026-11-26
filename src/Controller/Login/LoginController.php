@@ -26,6 +26,7 @@ class LoginController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::Login,
+    parent: 'home',
     path: '/login',
     name: 'login',
     methods: ['GET', 'POST'],

@@ -21,6 +21,7 @@ class MollieConfigLiveApiKeyController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Mollie,
+    parent: 'mollie_config',
     path: '/mollie/config/live-api-key',
     name: 'mollie_config_live_api_key',
     methods: ['GET', 'POST'],

@@ -18,6 +18,7 @@ class TransactionsShowHistoryController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Transactions,
+    parent: 'transactions_show',
     path: '/transactions/{id}/history',
     name: 'transactions_show_history',
     methods: ['GET'],

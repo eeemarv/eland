@@ -26,6 +26,7 @@ class SupportFormController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::SupportForm,
+    parent: 'home',
     path: '/support',
     name: 'support_form',
     methods: ['GET', 'POST'],

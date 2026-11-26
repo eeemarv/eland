@@ -15,6 +15,7 @@ class ContactFormLinkSentController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::ContactForm,
+    parent: 'contact_form',
     path: '/contact/link-sent',
     name: 'contact_form_link_sent',
     methods: ['GET'],

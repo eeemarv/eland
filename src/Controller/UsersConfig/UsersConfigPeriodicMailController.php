@@ -22,7 +22,8 @@ class UsersConfigPeriodicMailController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::PeriodicMail,
-    path: '/users/config_periodic-mail',
+    parent: 'users_config',
+    path: '/users/config-periodic-mail',
     name: 'users_config_periodic_mail',
     methods: ['GET', 'POST'],
   )]

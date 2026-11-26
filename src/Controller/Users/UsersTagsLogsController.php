@@ -23,6 +23,7 @@ class UsersTagsLogsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_show',
     path: '/users/{id}/tags/logs',
     name: 'users_tags_logs',
     methods: ['GET', 'POST'],

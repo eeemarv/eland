@@ -21,6 +21,7 @@ class DocsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Docs,
+    parent: 'home',
     path: '/docs',
     name: 'docs',
     priority: 20,

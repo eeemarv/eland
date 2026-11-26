@@ -40,6 +40,7 @@ class MessagesShowController extends AbstractController
     #[SchemaRoute(
         access_level: AccessLevel::Guest,
         module: AppModule::Messages,
+        parent: 'messages',
         path: '/messages/{id}',
         name: 'messages_show',
         methods: ['GET', 'POST'],

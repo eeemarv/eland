@@ -11,27 +11,41 @@ use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsExtendedController extends AbstractController
+class NewsController extends AbstractController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::News,
-    path: '/news/extended',
-    name: 'news_extended',
+    parent: 'home',
+    path: '/news/{view}',
+    name: 'news',
     methods: ['GET'],
     priority: 20,
+    requirements: [
+      'view'  => 'list|extended',
+    ],
+    defaults: [
+      'view'  => 'extended',
+    ]
   )]
 
   public function __invoke(
+    string $view,
+    SessionInterface $session,
     NewsRepository $news_repository,
     ConfigService $config_service,
     ItemAccessService $item_access_service,
     PageParamsService $pp,
   ):Response
   {
+    $session->set(
+      name: $pp->schema() . ':' . $pp->role_short() . ':news_view',
+      value: $view,
+    );
 
     $show_access = ($pp->is_user()
       && $config_service->get_intersystem_en(

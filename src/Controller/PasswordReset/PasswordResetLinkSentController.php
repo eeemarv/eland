@@ -15,6 +15,7 @@ class PasswordResetLinkSentController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::PasswordReset,
+    parent: 'password_reset',
     path: '/password-reset/link-sent',
     name: 'password_reset_link_sent',
     methods: ['GET'],

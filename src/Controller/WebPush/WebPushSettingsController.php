@@ -21,6 +21,7 @@ class WebPushSettingsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: NotificationsSubModule::WebPush,
+    parent: 'notifications',
     path: '/webpush-settings',
     name: 'webpush_settings',
     methods: ['GET', 'POST'],

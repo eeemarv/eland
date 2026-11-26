@@ -23,6 +23,7 @@ class ForumEditTopicController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Forum,
+    parent: 'forum_topic',
     path: '/forum/{id}/edit-topic',
     name: 'forum_edit_topic',
     methods: ['GET', 'POST'],

@@ -21,6 +21,7 @@ class ConfigLandingPageController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/landing-page',
     name: 'config_landing_page',
     methods: ['GET', 'POST'],

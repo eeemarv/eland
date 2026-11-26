@@ -17,6 +17,7 @@ class MollieConfigHistoryController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Mollie,
+    parent: 'mollie_config',
     path: '/mollie/config/history',
     name: 'mollie_config_history',
     methods: ['GET'],

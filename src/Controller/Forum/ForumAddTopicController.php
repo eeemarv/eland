@@ -21,6 +21,7 @@ class ForumAddTopicController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Forum,
+    parent: 'forum_topic',
     path: '/forum/add-topic',
     name: 'forum_add_topic',
     methods: ['GET', 'POST'],

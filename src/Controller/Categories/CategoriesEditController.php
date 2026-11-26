@@ -20,6 +20,7 @@ class CategoriesEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: MessagesSubModule::Categories,
+    parent: 'categories',
     path: '/categories/{id}/edit',
     name: 'categories_edit',
     methods: ['GET', 'POST'],

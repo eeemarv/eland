@@ -21,6 +21,7 @@ class ConfigMaintenanceController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/maintenance',
     name: 'config_maintenance',
     methods: ['GET', 'POST'],

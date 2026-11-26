@@ -18,6 +18,7 @@ class TransactionsShowController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Transactions,
+    parent: 'transactions',
     path: '/transactions/{id}',
     name: 'transactions_show',
     methods: ['GET'],

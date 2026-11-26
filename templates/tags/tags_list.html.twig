@@ -20,7 +20,19 @@
   } -%}
 {%- endblock btn_top_add -%}
 
-{%- set cancel_route = tag_type|var_route -%}
+{%- set view_params = 
+  tag_type == 'users' 
+  ? {'view': users_view}
+  : tag_type == 'messages'
+  ? {'view': messages_view}
+  : tag_type == 'news'
+  ? {'view': news_view}
+  :{} 
+-%}
+
+{%- set cancel_route = tag_type -%}
+{%- set cancel_route_params = view_params -%}
+
 
 {%- block content_controllers -%}
   sortable-tags
@@ -45,7 +57,7 @@
           {{- tag.txt -}}
         </span>
         {%- if tag.count > 0 %} (
-          <a href="{{- path(module|var_route, {'f': {'tag[]': tag.id}}|pp) -}}">
+          <a href="{{- path(module, {'f': {'tag[]': tag.id}}|pp()|merge(view_params)) -}}">
             {{- tag.count -}}
           </a> )
         {%- endif -%}

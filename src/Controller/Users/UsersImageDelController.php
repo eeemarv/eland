@@ -20,6 +20,7 @@ class UsersImageDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/image/del',
     name: 'users_image_del',
@@ -29,6 +30,7 @@ class UsersImageDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Users,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/image/del',
     name: 'users_image_del_self',

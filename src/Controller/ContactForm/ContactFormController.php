@@ -23,6 +23,7 @@ class ContactFormController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::ContactForm,
+    parent: 'home',
     path: '/contact',
     name: 'contact_form',
     methods: ['GET', 'POST'],

@@ -24,6 +24,7 @@ class UsersAccountLimitsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AccountsSubModule::Limits,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/account-limits/edit',
     name: 'users_account_limits_edit',
@@ -33,6 +34,7 @@ class UsersAccountLimitsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AccountsSubModule::Limits,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/account-limits/edit',
     name: 'users_account_limits_edit_self',

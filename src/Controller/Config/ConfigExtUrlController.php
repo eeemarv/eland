@@ -21,6 +21,7 @@ class ConfigExtUrlController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/ext-url',
     name: 'config_ext_url',
     methods: ['GET', 'POST'],

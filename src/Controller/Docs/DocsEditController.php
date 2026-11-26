@@ -21,6 +21,7 @@ class DocsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Docs,
+    parent: 'docs',
     path: '/docs/{id}/edit',
     name: 'docs_edit',
     methods: ['GET', 'POST'],

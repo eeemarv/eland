@@ -30,9 +30,9 @@ class TransactionsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Transactions,
+    parent: 'transactions',    
     path: '/transactions/add',
     name: 'transactions_add',
-    parent_route: 'transactions',
     methods: ['GET', 'POST'],
     priority: 10,
   )]

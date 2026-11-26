@@ -20,6 +20,7 @@ class ConfigRefreshController extends AbstractController
     path: '/config/refresh',
     name: 'config_refresh',
     methods: ['GET'],
+    env: 'dev',
   )]
 
   public function __invoke(
@@ -31,6 +32,6 @@ class ConfigRefreshController extends AbstractController
 
     $this->addFlash('success', 'Config refreshed.');
 
-    return $this->redirectToRoute('config_name', $pp->ary());
+    return $this->redirectToRoute('config', $pp->ary());
   }
 }

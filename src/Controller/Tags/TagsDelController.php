@@ -21,6 +21,7 @@ class TagsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_tags',
     path: '/users/tags/{id}/del',
     name: 'users_tags_del',
     methods: ['GET', 'POST'],

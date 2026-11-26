@@ -23,6 +23,7 @@ class ContactFormConfirmController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::ContactForm,
+    parent: 'contact_form',
     path: '/contact/{confirm_token}',
     name: 'contact_form_confirm',
     methods: ['GET'],

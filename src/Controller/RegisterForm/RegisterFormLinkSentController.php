@@ -15,6 +15,7 @@ class RegisterFormLinkSentController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::RegisterForm,
+    parent: 'register_form',
     path: '/register/link_sent',
     name: 'register_form_link_sent',
     methods: ['GET'],

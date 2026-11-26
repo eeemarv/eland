@@ -20,6 +20,7 @@ class DocsMapEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Docs,
+    parent: 'docs',
     path: '/docs/map/{id}/edit',
     name: 'docs_map_edit',
     methods: ['GET', 'POST'],

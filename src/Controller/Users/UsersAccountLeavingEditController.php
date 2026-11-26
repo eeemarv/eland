@@ -24,6 +24,7 @@ class UsersAccountLeavingEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AccountsSubModule::Leaving,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/account-leaving/edit',
     name: 'users_account_leaving_edit',
@@ -33,6 +34,7 @@ class UsersAccountLeavingEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AccountsSubModule::Leaving,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/account-leaving/edit',
     name: 'users_account_leaving_edit_self',

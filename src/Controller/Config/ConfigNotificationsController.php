@@ -25,6 +25,7 @@ class ConfigNotificationsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/notifications',
     name: 'config_notifications',
     methods: ['GET', 'POST'],

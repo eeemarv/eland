@@ -21,6 +21,7 @@ class UsersConfigLeavingController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AccountsSubModule::Leaving,
+    parent: 'users_config',
     path: '/users/config/leaving',
     name: 'users_config_leaving',
     methods: ['GET', 'POST'],

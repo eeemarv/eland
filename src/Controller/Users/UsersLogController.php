@@ -24,6 +24,7 @@ class UsersLogController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     path: '/users/{id}/log',
     name: 'users_log',
     methods: ['GET'],

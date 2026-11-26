@@ -22,6 +22,7 @@ class UsersTagsAssignController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/tags/assign',
     name: 'users_tags_assign',
@@ -31,6 +32,7 @@ class UsersTagsAssignController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_show_self',
     is_self: true, 
     path: '/users/self/tags/assign',
     name: 'users_tags_assign_self',

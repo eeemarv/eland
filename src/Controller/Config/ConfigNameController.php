@@ -21,7 +21,8 @@ class ConfigNameController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
-    path: '/config',
+    parent: 'config',
+    path: '/config/name',
     name: 'config_name',
     methods: ['GET', 'POST'],
   )]

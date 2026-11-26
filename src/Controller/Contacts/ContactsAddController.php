@@ -22,6 +22,7 @@ class ContactsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: false,
     path: '/contacts/add',
     name: 'contacts_add',
@@ -31,6 +32,7 @@ class ContactsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: false,
     path: '/users/{user_id}/contacts/add',
     name: 'users_contacts_add',
@@ -43,6 +45,7 @@ class ContactsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: true,
     path: '/users/contacts/add',
     name: 'users_contacts_add_self',

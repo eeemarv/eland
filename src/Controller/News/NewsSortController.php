@@ -21,6 +21,7 @@ class NewsSortController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::News,
+    parent: 'news',
     path: '/news/sort',
     name: 'news_sort',
     methods: ['GET', 'POST'],

@@ -24,6 +24,7 @@ class PasswordResetController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::PasswordReset,
+    parent: 'home',
     path: '/password-reset',
     name: 'password_reset',
     methods: ['GET', 'POST'],

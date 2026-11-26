@@ -16,6 +16,7 @@ class IconsSummernoteController extends AbstractController
     path: '/icons/summernote.js',
     name: 'icons_summernote',
     methods: ['GET'],
+    env: 'dev',
   )]
 
   public function __invoke(

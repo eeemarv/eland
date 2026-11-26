@@ -323,12 +323,12 @@
     {%- if cols.wants is defined and cols.wants -%}
       {%- if messages_ary[uid] is defined -%}
         <td data-order="{{- messages_ary[uid].wants -}}">
-          <a href="{{- path('messages'|var_route, {
+          <a href="{{- path('messages', {
             'uid': uid,
             'f':{
               'user': u_code,
               'ow': ['want'],
-            }}|pp) -}}">
+            }}|pp(view: view_messages)) -}}">
             {{- messages_ary[uid].wants -}}
           </a>
         </td>
@@ -340,12 +340,12 @@
     {%- if cols.offers is defined and cols.offers -%}
       {%- if messages_ary[uid] is defined -%}
         <td data-order="{{- messages_ary[uid].offers -}}">
-          <a href="{{- path('messages'|var_route, {
+          <a href="{{- path('messages', {
             'uid': uid,
             'f':{
               'user': u_code,
               'ow': ['offer'],
-            }}|pp) -}}">
+            }}|pp(view: view_messages)) -}}">
             {{- messages_ary[uid].offers -}}
           </a>
         </td>
@@ -357,12 +357,12 @@
     {%- if cols.offers_and_wants is defined and cols.offers_and_wants -%}
       {%- if messages_ary[uid] is defined -%}
         <td data-order="{{- messages_ary[uid].total -}}">
-          <a href="{{- path('messages'|var_route, {
+          <a href="{{- path('messages', {
             'uid': uid,
             'f':{
               'user': u_code,
               'ow': ['offer', 'want'],
-            }}|pp) -}}">
+            }}|pp(view: view_messages)) -}}">
             {{- messages_ary[uid].total -}}
           </a>
         </td>

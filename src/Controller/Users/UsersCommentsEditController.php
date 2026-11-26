@@ -21,6 +21,7 @@ class UsersCommentsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Comments,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/comments/edit',
     name: 'users_comments_edit',
@@ -30,6 +31,7 @@ class UsersCommentsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Comments,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/comments/edit',
     name: 'users_comments_edit_self',

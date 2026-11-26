@@ -21,6 +21,7 @@ class ChatController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Chat,
+    parent: 'home',
     path: '/chat',
     name: 'chat',
     methods: ['GET'],

@@ -21,6 +21,7 @@ class LogsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Logs,
+    parent: 'home',
     path: '/logs',
     name: 'logs',
     methods: ['GET'],

@@ -48,7 +48,7 @@
     <twig:ux:icon name="lucide:chevron-down"/>
   </a>
 
-  <a href="{{- path('news'|var_route, {}|pp) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
+  <a href="{{- path('news', {}|pp(view: news_view)) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
     <twig:ux:icon name="lucide:calendar-range"/>
   </a>
 </div>

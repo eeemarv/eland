@@ -23,6 +23,7 @@ class DocsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Docs,
+    parent: 'docs',
     path: '/docs/add',
     name: 'docs_add',
     methods: ['GET', 'POST'],

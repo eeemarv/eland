@@ -23,6 +23,7 @@ class UsersAccountCodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Accounts,
+    parent: 'users_show',
     is_self: false,
     mode: 'edit',
     path: '/users/{id}/account-code/edit',
@@ -33,6 +34,7 @@ class UsersAccountCodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Accounts,
+    parent: 'users_show_self',
     is_self: true,
     mode: 'edit',
     path: '/users/self/account-code/edit',
@@ -43,6 +45,7 @@ class UsersAccountCodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Accounts,
+    parent: 'users_show',
     is_self: false,
     mode: 'add',
     path: '/users/{id}/account-code/add',
@@ -53,6 +56,7 @@ class UsersAccountCodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Accounts,
+    parent: 'users_show_self',
     is_self: true,
     mode: 'add',
     path: '/users/self/account-code/add',

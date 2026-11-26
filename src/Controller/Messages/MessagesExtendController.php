@@ -18,6 +18,7 @@ class MessagesExtendController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: MessagesSubModule::Expire,
+    parent: 'messages_show',
     path: '/messages/{id}/extend/{days}',
     name: 'messages_extend',
     methods: ['GET', 'POST'],

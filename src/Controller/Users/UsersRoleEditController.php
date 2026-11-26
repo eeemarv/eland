@@ -23,6 +23,7 @@ class UsersRoleEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     path: '/users/{id}/role/edit',
     name: 'users_role_edit',
     methods: ['GET', 'POST'],

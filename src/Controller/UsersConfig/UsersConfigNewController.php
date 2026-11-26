@@ -21,6 +21,7 @@ class UsersConfigNewController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::New,
+    parent: 'users_config',
     path: '/users/config/new',
     name: 'users_config_new',
     methods: ['GET', 'POST'],

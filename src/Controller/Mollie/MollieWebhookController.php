@@ -24,6 +24,7 @@ class MollieWebhookController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: UsersSubModule::Mollie,
+    parent: 'home',
     path: '/mollie/webhook',
     name: 'mollie_webhook',
     methods: ['POST'],

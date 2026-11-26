@@ -21,8 +21,9 @@ class ConfigModulesController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
-    path: '/config/modules',
-    name: 'config_modules',
+    parent: 'home',
+    path: '/config',
+    name: 'config',
     methods: ['GET', 'POST'],
   )]
 
@@ -75,7 +76,7 @@ class ConfigModulesController extends AbstractController
       }
 
       return $this->redirectToRoute(
-        route: 'config_modules', 
+        route: 'config', 
         parameters: $pp->ary(),
       );
     }

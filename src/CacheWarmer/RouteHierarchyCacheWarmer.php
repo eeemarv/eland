@@ -25,41 +25,57 @@ class RouteHierarchyCacheWarmer implements CacheWarmerInterface
   ): array
   {
     $routes = $this->router->getRouteCollection();
-    $cache = [];
+    $cache_breadcrumbs = [];
+    $cache_fallbacks = [];
 
     foreach ($routes as $name => $route) 
     {
       $breadcrumbs = [];
+      $fallbacks = [];      
       $current_name = $name;
 
       while ($current_name && ($current_route = $routes->get($current_name))) 
       {
         $breadcrumbs[] = $current_name;
-        $current_name = $current_route->getDefault('_parent_route');
+        $current_name = $current_route->getDefault('_parent');
       }
 
-      $fallbacks = [];
-      foreach (['a', 'u', 'g'] as $role) 
+      foreach (['a', 'u', 'g'] as $role_short) 
       {
-        $fallbacks[$role] = $this->find_closest_route_for_role($name, $role, $routes);
+        $fallback = $this->find_closest_route_for_role(
+          route_name: $name, 
+          target_role_short: $role_short, 
+          routes: $routes,
+        );
+
+        if (isset($fallback))
+        {
+          $fallbacks[$role_short] = $fallback;
+        }
       }
 
-      $cache[$name] = [
-        'breadcrumbs' => array_reverse($breadcrumbs),
-        'fallbacks' => $fallbacks,
-      ];
+      $cache_breadcrumbs[$name] = array_reverse($breadcrumbs);
+      if (count($fallbacks))
+      {
+        $cache_fallbacks[$name] = $fallbacks;        
+      }
     }
 
-    $file = ($buildDir ?? $cacheDir) . '/route_hierarchy.php';
-    file_put_contents($file, '<?php return ' . var_export($cache, true) . ';');
+    $dir = $buildDir ?? $cacheDir;
+    $file_breadcrumbs = $dir . '/routes_breadcrumbs.php';
+    $breadcrumbs_content = '<?php return ' . var_export($cache_breadcrumbs, true) . ';';
+    file_put_contents($file_breadcrumbs, $breadcrumbs_content);
+    $file_fallbacks = $dir . '/routes_fallbacks.php';
+    $fallbacks_content = '<?php return ' . var_export($cache_fallbacks, true) . ';';
+    file_put_contents($file_fallbacks, $fallbacks_content);
     return [];
   }
 
   private function find_closest_route_for_role(
     string $route_name, 
-    string $target_role, 
+    string $target_role_short, 
     RouteCollection $routes,
-  ): string|null
+  ): array|string|null
   {
     $route = $routes->get($route_name);
 
@@ -71,7 +87,7 @@ class RouteHierarchyCacheWarmer implements CacheWarmerInterface
     $access_allowed = $route->getDefault('_access_allowed') ?? [];
 
     if (in_array(
-      needle: $target_role, 
+      needle: $target_role_short, 
       haystack: $access_allowed, 
       strict: true,
     )) 
@@ -79,13 +95,40 @@ class RouteHierarchyCacheWarmer implements CacheWarmerInterface
       return $route_name;
     }
 
-    $parent_route_name = $route->getDefault('_parent_route');
+    /** */
+
+    $alt_self_route = $route->getDefault('_alt_self_route');
+  
+    if (isset($alt_self_route)) 
+    {
+      $alt_route = $routes->get($alt_self_route);
+      if ($alt_route) 
+      {
+        $alt_allowed_roles = $alt_route->getDefault('_access_allowed') ?? [];
+
+        if (in_array(
+          needle: $target_role_short, 
+          haystack: $alt_allowed_roles, 
+          strict: true,
+        )) 
+        {
+          return [
+            'route' => $alt_self_route, 
+            'inject_user_id' => $route->getDefault('_alt_self_id') ?? 'id',
+          ];
+        }
+      }
+    }
+
+    /**  */
+
+    $parent_route_name = $route->getDefault('_parent');
 
     if ($parent_route_name) 
     {
       return $this->find_closest_route_for_role(
         route_name: $parent_route_name, 
-        target_role: $target_role, 
+        target_role_short: $target_role_short, 
         routes: $routes,
       );
     }

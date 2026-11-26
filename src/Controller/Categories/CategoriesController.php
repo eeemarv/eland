@@ -21,6 +21,7 @@ class CategoriesController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: MessagesSubModule::Categories,
+    parent: 'messages',
     path: '/categories',
     name: 'categories',
     methods: ['GET', 'POST'],

@@ -26,6 +26,7 @@ class TransactionsInvitationsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: TransactionsSubModule::Invitations,
+    parent: 'transactions_invitations',
     path: '/transactions/invitations/add',
     name: 'transactions_invitations_add',
     methods: ['GET', 'POST'],

@@ -21,6 +21,7 @@ class EmailSettingsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: NotificationsSubModule::Email,
+    parent: 'notifications',
     path: '/email-settings',
     name: 'email_settings',
     methods: ['GET', 'POST'],

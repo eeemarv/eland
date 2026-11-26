@@ -24,6 +24,7 @@ class RegisterFormConfirmController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::RegisterForm,
+    parent: 'register_form',
     path: '/register/{confirm_token}',
     name: 'register_form_confirm',
     methods: ['GET'],

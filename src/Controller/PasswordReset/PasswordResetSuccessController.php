@@ -15,6 +15,7 @@ class PasswordResetSuccessController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::PasswordReset,
+    parent: 'parent_reset',
     path: '/password-reset/success',
     name: 'password_reset_success',
     methods: ['GET'],

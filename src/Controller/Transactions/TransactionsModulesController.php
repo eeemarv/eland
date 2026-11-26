@@ -21,6 +21,7 @@ class TransactionsModulesController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Transactions,
+    parent: 'transactions',
     path: '/transactions/modules',
     name: 'transactions_modules',
     methods: ['GET', 'POST'],

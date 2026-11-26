@@ -20,6 +20,7 @@ class NewsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::News,
+    parent: 'news_show',
     path: '/news/{id}/edit',
     name: 'news_edit',
     methods: ['GET', 'POST'],

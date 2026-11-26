@@ -22,6 +22,7 @@ class DocsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Docs,
+    parent: 'docs',
     path: '/docs/{id}/del',
     name: 'docs_del',
     methods: ['GET', 'POST'],

@@ -19,12 +19,7 @@
 
     <li{%- if pp_has_role('user') %} class="active-group"{%- endif -%}>
 
-      {%- set u_path  = 'u' in access_allowed
-        ? path(route, all_params|merge({'role_short': 'u'})) 
-        : path(route|fallback_route(schema), all_params|merge({'role_short': 'u'}))
-      -%}
-
-      <a href="{{-  u_path -}}">
+      <a href="{{-  'u'|fallback_url -}}">
         <twig:ux:icon name="lucide:user"/>
         &nbsp;
         {{- 'modus.user'|trans -}}
@@ -34,14 +29,7 @@
     {%- if config_bool('intersystem.enabled') -%}
       <li{%- if pp_has_role('guest') %} class="active-group"{%- endif -%}>
 
-      {%- set g_path  = guest_fallback is defined and guest_fallback is not null 
-        ? path(guest_fallback.route, guest_fallback.params)
-        : 'g' in access_allowed
-        ? path(route, all_params|merge({'role_short': 'g'})) 
-        : path(route|fallback_route(schema), all_params|merge({'role_short': 'g'}))
-      -%}
-
-        <a href="{{- g_path -}}">
+        <a href="{{- 'g'|fallback_url -}}">
           <twig:ux:icon name="lucide:share-2"/>
           &nbsp;
           {{- 'modus.guest'|trans -}}
@@ -67,7 +55,7 @@
     <li class="divider"></li>
 
     <li{%- if active_menu == 'config' %} class="active"{%- endif -%}>
-      <a href="{{- path('config_name', {}|pp(role_short: 'a')) -}}">
+      <a href="{{- path('config', {}|pp(role_short: 'a')) -}}">
         <twig:ux:icon name="lucide:wrench"/>
         &nbsp;
         {{- ('config.title')|trans -}}

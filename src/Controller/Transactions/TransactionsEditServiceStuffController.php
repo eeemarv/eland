@@ -22,6 +22,7 @@ class TransactionsEditServiceStuffController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: TransactionsSubModule::ServiceStuff,
+    parent: 'transactions_show',
     path: '/transactions/{id}/edit-service-stuff',
     name: 'transactions_edit_service_stuff',
     methods: ['GET', 'POST'],
@@ -82,7 +83,7 @@ class TransactionsEditServiceStuffController extends AbstractController
           ]
         );
 
-        $this->redirectToRoute(
+        return $this->redirectToRoute(
           route: 'transactions_show', 
           parameters: [
           ...$pp->ary(),

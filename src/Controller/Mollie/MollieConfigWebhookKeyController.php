@@ -21,6 +21,7 @@ class MollieConfigWebhookKeyController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Mollie,
+    parent: 'mollie_config',
     path: '/mollie/config/webhook-key',
     name: 'mollie_config_webhook_key',
     methods: ['GET', 'POST'],

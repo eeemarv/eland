@@ -21,6 +21,7 @@ class MessagesCleanupController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: MessagesSubModule::Expire,
+    parent: 'messages',
     path: '/messages/cleanup',
     name: 'messages_cleanup',
     methods: ['GET', 'POST'],

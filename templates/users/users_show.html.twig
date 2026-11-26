@@ -61,7 +61,7 @@
     <twig:ux:icon name="lucide:chevron-down"/>
   </a>
 
-  <a href="{{- path('users'|var_route, {}|pp(status: status)) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
+  <a href="{{- path('users', {'view': users_view}|pp(status: status)) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
     <twig:ux:icon name="lucide:users"/>
   </a>
 </div>

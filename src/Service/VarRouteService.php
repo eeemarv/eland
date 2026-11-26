@@ -32,6 +32,7 @@ class VarRouteService
 		$request = $this->request_stack->getCurrentRequest();
 		$this->route = $request->attributes->get('_route');
 
+    /*
 		$view_ary = $this->session->get('view') ?? PagesCnst::DEFAULT_VIEW;
 
 		if (isset(PagesCnst::ROUTE_TO_VIEW[$this->route]))
@@ -51,6 +52,7 @@ class VarRouteService
 			'messages_self'	=> 'messages_' . $view_ary['messages'] . '_self',
 			'news'			=> 'news_' . $view_ary['news'],
 		];
+    */
 
 		$default = $this->config_service->get_str(
       config_id: 'system.default_landing_page',

@@ -1,6 +1,8 @@
 {%- extends 'transactions/show/transactions_show_base.html.twig' -%}
 {%- import 'macro/lbl.html.twig' as l -%}
 
+{%- set admin_heading = true -%}
+
 {%- block heading_title -%}
   {{- 'transactions_show_history.title'|trans -}}
 {%- endblock heading_title -%}

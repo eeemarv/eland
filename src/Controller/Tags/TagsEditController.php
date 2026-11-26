@@ -21,6 +21,7 @@ class TagsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_tags',
     path: '/users/tags/{id}/edit',
     name: 'users_tags_edit',
     methods: ['GET', 'POST'],

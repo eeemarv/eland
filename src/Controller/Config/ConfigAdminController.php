@@ -21,6 +21,7 @@ class ConfigAdminController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/admin',
     name: 'config_admin',
     methods: ['GET', 'POST'],

@@ -20,6 +20,7 @@ class NotificationsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Notifications,
+    parent: 'home',
     path: '/notifications',
     name: 'notifications',
     methods: ['GET'],

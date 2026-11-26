@@ -23,6 +23,7 @@ class ForumDelPostController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Forum,
+    parent: 'forum',
     path: '/forum/{id}/del-post',
     name: 'forum_del_post',
     methods: ['GET', 'POST'],

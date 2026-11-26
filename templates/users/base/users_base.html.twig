@@ -15,8 +15,8 @@
       {{- 'users.admin_config'|trans -}}
     </li>
 
-    <li{%- if route == 'users_config_modules' %} class="active"{%- endif -%}>
-      <a href="{{- path('users_config_modules', {}|pp) -}}">
+    <li{%- if route == 'users_config' %} class="active"{%- endif -%}>
+      <a href="{{- path('users_config', {}|pp) -}}">
         <twig:ux:icon name="lucide:package"/>
         &nbsp;
         {{- ('users_config_modules.menu')|trans -}}

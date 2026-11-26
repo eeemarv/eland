@@ -14,6 +14,7 @@ use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use Doctrine\DBAL\Connection as Db;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
@@ -22,49 +23,77 @@ class MessagesExtendedController extends AbstractController
     #[SchemaRoute(
         access_level: AccessLevel::Guest,
         module: AppModule::Messages,
+        parent: 'home',
         is_self: false,
-        path: '/messages/extended',
-        name: 'messages_extended',
+        path: '/messages/{view}',
+        name: 'messages',
         methods: ['GET'],
         priority: 20,
+        requirements: [
+          'view'  => 'extended|list',
+        ],
+        defaults: [
+          'view'  => 'extended',
+        ],
     )]
 
     #[SchemaRoute(
         access_level: AccessLevel::User,
         module: AppModule::Messages,
+        parent: 'messages',
+        alt_self_route: 'messages_user',
+        alt_self_id: 'user_id',
         is_self: true,
-        path: '/messages/extended/self',
-        name: 'messages_extended_self',
+        path: '/messages/{view}/self',
+        name: 'messages_self',
         methods: ['GET'],
         priority: 20,
+        requirements: [
+          'view'  => 'extended|list',
+        ],
+        defaults: [
+          'view'  => 'extended',
+        ],        
     )]
 
     #[SchemaRoute(
-        access_level: AccessLevel::User,
+        access_level: AccessLevel::Guest,
         module: AppModule::Messages,
+        parent: 'messages',
         is_self: false,
-        path: '/messages/extended/user/{user_id}',
-        name: 'messages_extended_user',
+        path: '/messages/{view}/user/{user_id}',
+        name: 'messages_user',
         methods: ['GET'],
         requirements: [
-          'user_id' => '%assert.id%',
-        ]
+          'view'  => 'extended|list',
+          'user_id' => '%assert.id%',          
+        ],
+        defaults: [
+          'view'  => 'extended',
+        ],
     )]    
 
     public function __invoke(
         Request $request,
         Db $db,
         bool $_is_self,
+        string $view,
         MessagesListController $messages_list_controller,
         AccountRender $account_render,
         ConfigService $config_service,
         LinkRender $link_render,
+        SessionInterface $session,
         PageParamsService $pp,
         SessionUserService $su,
         string $env_s3_url,
         int|null $user_id = null,
     ):Response
     {
+
+      $session->set(
+        name: $pp->schema() . ':' . $pp->role_short() . ':messages_view',
+        value: $view,
+      );
 
         $expires_at_enabled = $config_service->get_bool(
           config_id: 'messages.fields.expires_at.enabled',
@@ -214,11 +243,12 @@ class MessagesExtendedController extends AbstractController
         if ($_is_self)
         {
           $guest_fallback = [
-            'route' =>  'messages_extended',
+            'route' =>  'messages',
             'params'  => [
               'schema'  => $pp->schema(),
               'role_short'  => 'g',
               'uid' => $su->id(),
+              'view'  => $view,
             ]  
           ];
         }

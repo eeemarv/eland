@@ -28,6 +28,7 @@ class UsersDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     path: '/users/{id}/del',
     name: 'users_del',
     methods: ['GET', 'POST'],

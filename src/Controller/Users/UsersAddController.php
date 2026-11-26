@@ -24,6 +24,7 @@ class UsersAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users',
     path: '/users/add',
     name: 'users_add',
     methods: ['GET', 'POST'],

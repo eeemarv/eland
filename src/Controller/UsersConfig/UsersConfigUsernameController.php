@@ -21,6 +21,7 @@ class UsersConfigUsernameController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_config',
     path: '/users/config/username',
     name: 'users_config_username',
     methods: ['GET', 'POST'],

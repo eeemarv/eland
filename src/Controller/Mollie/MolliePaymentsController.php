@@ -33,6 +33,7 @@ class MolliePaymentsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Mollie,
+    parent: 'users',
     path: '/mollie/payments',
     name: 'mollie_payments',
     methods: ['GET', 'POST'],

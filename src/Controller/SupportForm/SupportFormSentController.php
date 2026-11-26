@@ -15,6 +15,7 @@ class SupportFormSentController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::SupportForm,
+    parent: 'support_form',
     path: '/support/sent',
     name: 'support_form_sent',
     methods: ['GET'],

@@ -15,6 +15,7 @@ class ConfigLogoController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/logo',
     name: 'config_logo',
     methods: ['GET', 'POST'],

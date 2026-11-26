@@ -21,6 +21,7 @@ class MessagesModulesController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Messages,
+    parent: 'messages',
     path: '/messages/modules',
     name: 'messages_modules',
     methods: ['GET', 'POST'],

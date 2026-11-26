@@ -21,6 +21,7 @@ class MessagesImagesDelController extends AbstractController
     #[SchemaRoute(
         access_level: AccessLevel::User,
         module: AppModule::Messages,
+        parent: 'messages_show',
         path: '/messages/{id}/images/del',
         name: 'messages_images_del',
         methods: ['GET', 'POST'],

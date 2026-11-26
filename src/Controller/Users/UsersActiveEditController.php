@@ -25,6 +25,7 @@ class UsersActiveEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     path: '/users/{id}/active/edit',
     name: 'users_active_edit',
     methods: ['GET', 'POST'],

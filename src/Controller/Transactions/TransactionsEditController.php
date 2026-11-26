@@ -29,6 +29,7 @@ class TransactionsEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Transactions,
+    parent: 'transactions_show',
     path: '/transactions/{id}/edit',
     name: 'transactions_edit',
     methods: ['GET', 'POST'],

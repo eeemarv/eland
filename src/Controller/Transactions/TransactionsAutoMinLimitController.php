@@ -22,6 +22,7 @@ class TransactionsAutoMinLimitController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: LimitsSubModule::AutoMinLimit,
+    parent: 'transactions',
     path: '/auto-min-limit',
     name: 'transactions_autominlimit',
     methods: ['GET', 'POST'],

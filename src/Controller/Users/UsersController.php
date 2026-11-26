@@ -62,26 +62,30 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class UsersListController extends AbstractController
+class UsersController extends AbstractController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Users,
-    path: '/users/{status}',
-    name: 'users_list',
+    parent: 'home',
+    path: '/users/{view}/{status}',
+    name: 'users',
     methods: ['GET', 'POST'],
     priority: 20,
     requirements: [
-      'status'        => '%assert.account.status2%',
+      'status'  => '%assert.account.status2%',
+      'view'    => 'list|tiles|map',
     ],
     defaults: [
-      'status'        => 'active',
+      'status'  => 'active',
+      'view'    => 'list',
     ],
   )]
 
   public function __invoke(
     Request $request,
     string $status,
+    string $view,
     AccountRepository $account_repository,
     UserRepository $user_repository,
     UserLogRepository $user_log_repository,
@@ -118,6 +122,11 @@ class UsersListController extends AbstractController
         'POST not allowed'
       );
     }
+
+    $session->set(
+      name: $pp->schema() . ':' . $pp->role_short() . ':users_view',
+      value: $view,
+    );
 
     $full_name_enabled = $config_service->get_bool(
       config_id: 'users.fields.full_name.enabled',

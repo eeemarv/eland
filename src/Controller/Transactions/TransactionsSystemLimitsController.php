@@ -21,6 +21,7 @@ class TransactionsSystemLimitsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: TransactionsSubModule::Limits,
+    parent: 'transactions',
     path: '/transactions/system-limits',
     name: 'transactions_system_limits',
     methods: ['GET', 'POST'],

@@ -21,6 +21,7 @@ class UsersPostcodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Postcode,
+    parent: 'users_show',
     is_self: false,
     mode: 'add',
     path: '/users/{id}/postcode/add',
@@ -31,6 +32,7 @@ class UsersPostcodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Postcode,
+    parent: 'users_show_self',
     is_self: true,
     mode: 'add',
     path: '/users/self/postcode/add',
@@ -41,6 +43,7 @@ class UsersPostcodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Postcode,
+    parent: 'users_show',
     is_self: false,
     mode: 'edit',
     path: '/users/{id}/postcode/edit',
@@ -51,6 +54,7 @@ class UsersPostcodeEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Postcode,
+    parent: 'users_show_self',
     is_self: true,
     mode: 'edit',
     path: '/users/self/postcode/edit',

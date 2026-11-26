@@ -21,6 +21,7 @@ class LogoutController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Logout,
+    parent: 'home',
     path: '/logout',
     name: 'logout',
     methods: ['GET'],

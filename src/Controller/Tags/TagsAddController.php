@@ -21,6 +21,7 @@ class TagsAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Tags,
+    parent: 'users_tags',
     path: 'users/tags/add',
     name: 'users_tags_add',
     methods: ['GET', 'POST'],

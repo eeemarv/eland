@@ -22,6 +22,7 @@ class UsersHobbiesEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Hobbies,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/hobbies/edit',
     name: 'users_hobbies_edit',
@@ -31,6 +32,7 @@ class UsersHobbiesEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Hobbies,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/hobbies/edit',
     name: 'users_hobbies_edit_self',

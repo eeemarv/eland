@@ -21,6 +21,7 @@ class ConfigMailController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config',
     path: '/config/mail',
     name: 'config_mail',
     methods: ['GET', 'POST'],

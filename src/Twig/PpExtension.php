@@ -28,6 +28,12 @@ class PpExtension
 		return $this->pp->role();
 	}
 
+  #[AsTwigFunction(name: 'pp_role_short')]
+	public function get_role_short(): string|null
+	{
+		return $this->pp->role_short();
+	}
+
   #[AsTwigFunction(name: 'pp_has_role')]
 	public function has_role(string $role):bool
 	{
@@ -84,6 +90,7 @@ class PpExtension
     int|null $id = null,
     string|null $role_short = null,
     string|null $status = null,
+    string|null $view = null,
     bool $filter_empty = true,
   ):array
   {
@@ -98,6 +105,7 @@ class PpExtension
       ...(isset($id) ? ['id' => $id] : []),
       ...(isset($role_short) ? ['role_short' => $role_short] : []),
       ...(isset($status) ? ['status' => $status] : []),
+      ...(isset($view) ? ['view' => $view] : []),
     ];
   }
 }

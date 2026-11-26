@@ -19,6 +19,7 @@ class NewsShowController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::News,
+    parent: 'news',
     path: '/news/{id}',
     name: 'news_show',
     methods: ['GET'],

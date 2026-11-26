@@ -24,6 +24,7 @@ class UsersNameEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Users,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/name/edit',
     name: 'users_name_edit',
@@ -33,6 +34,7 @@ class UsersNameEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Users,
+    parent: 'users_show_self',
     is_self: true,
     mode: 'edit',
     path: '/users/self/name/edit',

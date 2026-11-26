@@ -21,6 +21,7 @@ class ConfigLogoDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Config,
+    parent: 'config_logo',
     path: '/logo/del',
     name: 'config_logo_del',
     methods: ['GET', 'POST'],

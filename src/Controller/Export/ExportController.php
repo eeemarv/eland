@@ -25,6 +25,7 @@ class ExportController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Export,
+    parent: 'home',
     path: '/export',
     name: 'export',
     methods: ['GET', 'POST'],

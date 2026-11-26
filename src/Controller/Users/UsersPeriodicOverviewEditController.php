@@ -21,6 +21,7 @@ class UsersPeriodicOverviewEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::PeriodicMail,
+    parent: 'users_show',
     is_self: false,
     path: '/users/{id}/periodic-overview/edit',
     name: 'users_periodic_overview_edit',
@@ -30,6 +31,7 @@ class UsersPeriodicOverviewEditController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::PeriodicMail,
+    parent: 'users_show_self',
     is_self: true,
     path: '/users/self/periodic-overview/edit',
     name: 'users_periodic_overview_edit_self',

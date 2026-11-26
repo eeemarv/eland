@@ -21,6 +21,7 @@ class ForumListController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Forum,
+    parent: 'home',
     path: '/forum',
     name: 'forum',
     methods: ['GET'],

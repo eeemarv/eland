@@ -21,6 +21,7 @@ class TransactionsCurrencyController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: AppModule::Transactions,
+    parent: 'transactions',
     path: '/transactions/currency',
     name: 'transactions_currency',
     methods: ['GET', 'POST'],

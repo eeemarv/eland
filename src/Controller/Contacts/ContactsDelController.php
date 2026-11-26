@@ -23,6 +23,7 @@ class ContactsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: false,
     path: '/contacts/{id}/del',
     name: 'contacts_del_admin',
@@ -32,6 +33,7 @@ class ContactsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: false,
     path: '/users/{user_id}/contacts/{contact_id}/del',
     name: 'users_contacts_del_admin',
@@ -45,6 +47,7 @@ class ContactsDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: UsersSubModule::Contacts,
+    parent: 'contacts',
     is_self: true,
     path: '/users/contacts/{contact_id}/del',
     name: 'users_contacts_del',

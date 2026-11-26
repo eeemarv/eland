@@ -28,6 +28,7 @@ class MessagesDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Messages,
+    parent: 'messages_show',
     path: '/messages/{id}/del',
     name: 'messages_del',
     methods: ['GET', 'POST'],

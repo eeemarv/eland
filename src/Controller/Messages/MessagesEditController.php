@@ -36,6 +36,7 @@ class MessagesEditController extends AbstractController
     #[SchemaRoute(
         access_level: AccessLevel::User,
         module: AppModule::Messages,
+        parent: 'messages',
         path: '/messages/add',
         name: 'messages_add',
         methods: ['GET', 'POST'],
@@ -48,6 +49,7 @@ class MessagesEditController extends AbstractController
     #[SchemaRoute(
         access_level: AccessLevel::User,
         module: AppModule::Messages,
+        parent: 'messages_show',
         path: '/messages/{id}/edit',
         name: 'messages_edit',
         methods: ['GET', 'POST'],

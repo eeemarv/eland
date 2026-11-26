@@ -44,10 +44,11 @@
       </li>
 
       {%- if config_bool('messages.enabled', su_schema()) -%}
-        <li{%- if 'messages_self'|var_route == route and su_is_system_self() %} class="active"{%- endif -%}>
-          <a href="{{- path('messages_self'|var_route, {
+        <li{%- if 'messages_self' == route and su_is_system_self() %} class="active"{%- endif -%}>
+          <a href="{{- path('messages_self', {
             'schema': su_schema(),
             'role_short': b_role_short,
+            'view': messages_view,
           }) -}}">
             <twig:ux:icon name="lucide:newspaper"/>
             &nbsp;

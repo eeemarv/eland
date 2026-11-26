@@ -26,6 +26,7 @@ class TransactionsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Transactions,
+    parent: 'home',
     is_self: false,
     path: '/transactions',
     name: 'transactions',
@@ -36,6 +37,9 @@ class TransactionsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::User,
     module: AppModule::Transactions,
+    parent: 'transactions',
+    alt_self_route: 'transactions_user',
+    alt_self_id: 'user_id',
     is_self: true,
     path: '/transactions/self',
     name: 'transactions_self',
@@ -46,9 +50,10 @@ class TransactionsController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Transactions,
+    parent: 'transactions',
     is_self: false,
     path: '/transactions/user/{user_id}',
-    name: 'transactions_self',
+    name: 'transactions_user',
     methods: ['GET', 'POST'],
     requirements: [
       'user_id' => '%assert.id%',

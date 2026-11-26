@@ -21,6 +21,7 @@ class CategoriesDelController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: MessagesSubModule::Categories,
+    parent: 'categories',
     path: '/categories/{id}/del',
     name: 'categories_del',
     methods: ['GET', 'POST'],

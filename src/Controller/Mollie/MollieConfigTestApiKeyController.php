@@ -21,6 +21,7 @@ class MollieConfigTestApiKeyController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: UsersSubModule::Mollie,
+    parent: 'mollie_config',
     path: '/mollie/config/test-api-key',
     name: 'mollie_config_test_api_key',
     methods: ['GET', 'POST'],

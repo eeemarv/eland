@@ -17,6 +17,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 #[AsController]
 class UsersMapController extends AbstractController
 {
+  /*
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
     module: AppModule::Users,
@@ -31,6 +32,7 @@ class UsersMapController extends AbstractController
       'status'        => 'active',
     ],
   )]
+  */
 
   public function __invoke(
     string $status,

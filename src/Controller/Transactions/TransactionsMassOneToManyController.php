@@ -28,6 +28,7 @@ class TransactionsMassOneToManyController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: TransactionsSubModule::Mass,
+    parent: 'transactions',
     path: '/transactions/one-to-many/{status}',
     name: 'transactions_mass_one_to_many',
     methods: ['GET', 'POST'],

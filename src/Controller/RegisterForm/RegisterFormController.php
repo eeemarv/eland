@@ -24,6 +24,7 @@ class RegisterFormController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
     module: AppModule::RegisterForm,
+    parent: 'home',
     path: '/register',
     name: 'register_form',
     methods: ['GET', 'POST'],

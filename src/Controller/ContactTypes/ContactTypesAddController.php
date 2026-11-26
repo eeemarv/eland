@@ -20,6 +20,7 @@ class ContactTypesAddController extends AbstractController
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
     module: ContactsSubModule::ContactTypes,
+    parent: 'contact_types',
     path: '/contact-types/add',
     name: 'contact_types_add',
     methods: ['GET', 'POST'],

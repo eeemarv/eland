@@ -13,8 +13,9 @@ class SchemaRoute extends Route
     string $path,
     string $name,
     RouteModuleInterface $module,
-    string|null $parent_route = null,
-    string|null $breadcrumb_title = null, 
+    string|null $parent = null,
+    string|null $alt_self_route = null,
+    string|null $alt_self_id = null,
     bool|null $is_self = null,
     string|null $mode = null, 
     array $requirements = [],
@@ -84,14 +85,15 @@ class SchemaRoute extends Route
       $defaults['_mode'] = $mode;
     }
 
-    if (isset($parent_route))
+    if (isset($parent))
     {
-      $default['_parent_route'] = $parent_route;
+      $defaults['_parent'] = $parent;
     }
 
-    if (isset($breadcrumb_title))
+    if (isset($alt_self_route))
     {
-      $default['_breadcrumb_title'] = $breadcrumb_title; 
+      $defaults['_alt_self_route'] = $alt_self_route;
+      $defaults['_alt_self_id'] = $alt_self_id ?? 'id';
     }
 
     parent::__construct(
