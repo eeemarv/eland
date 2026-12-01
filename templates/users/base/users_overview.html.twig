@@ -1,17 +1,25 @@
 {%- extends 'users/base/users_base.html.twig' -%}
 
 {%- block btn_view -%}
-<div class="btn-group ml-5p" role="group">
-  <a href="{{- path('users', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == users_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
-    <twig:ux:icon name="lucide:list"/>
-  </a>
-  <a href="{{- path('users', all_params|merge({'view': 'tiles'})) -}}" class="btn btn-default{%- if 'tiles' == users_view %} active{%- endif -%}" title="{{- 'view.tiles'|trans -}}">
-    <twig:ux:icon name="lucide:layout-grid"/>
-  </a>
-  <a href="{{- path('users', all_params|merge({'view': 'map'})) -}}" class="btn btn-default{%- if 'map' == users_view %} active{%- endif -%}" title="{{- 'view.map'|trans -}}">
-    <twig:ux:icon name="lucide:map-pin"/>
-  </a>
-</div>
+{%- set map_en = config_bool('users.view.map.enabled') -%}
+{%- set tiles_en = config_bool('users.view.tiles.enabled') -%}
+{%- if map_en and tiles_en -%}
+  <div class="btn-group ml-5p" role="group">
+    <a href="{{- path('users', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == users_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
+      <twig:ux:icon name="lucide:list"/>
+    </a>
+    {%- if tiles_en %}
+      <a href="{{- path('users', all_params|merge({'view': 'tiles'})) -}}" class="btn btn-default{%- if 'tiles' == users_view %} active{%- endif -%}" title="{{- 'view.tiles'|trans -}}">
+        <twig:ux:icon name="lucide:layout-grid"/>
+      </a>
+    {%- endif -%}
+    {%- if map_en -%}
+      <a href="{{- path('users', all_params|merge({'view': 'map'})) -}}" class="btn btn-default{%- if 'map' == users_view %} active{%- endif -%}" title="{{- 'view.map'|trans -}}">
+        <twig:ux:icon name="lucide:map-pin"/>
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
 {%- endblock btn_view -%}
 
 {%- block btn_top_add -%}

@@ -1005,7 +1005,7 @@ class UserRepository
     return (int) $this->db->executeStatement(
       'update ' . $schema->str() . '.users
       set is_leaving = :is_leaving,
-      status = :status,
+      status = :status
       where id in (:user_ids)
         and is_active
         and remote_schema is null
@@ -1014,7 +1014,7 @@ class UserRepository
         'status' => $status,
         'user_ids' => $user_ids,
       ], [
-        'is_active' => Types::BOOLEAN,
+        'is_leaving' => Types::BOOLEAN,
         'status' => Types::INTEGER,
         'user_ids' => ArrayParameterType::INTEGER,
       ],
@@ -1040,6 +1040,11 @@ class UserRepository
     );
   }
 
+  /**
+   * Load data for bulk actions
+   * min_limit, max_limit and
+   * email_addresses included
+   */
   public function get_selected(
     array $user_ids,
     Schema $schema,
@@ -1048,35 +1053,11 @@ class UserRepository
     $users = [];
 
     $res = $this->db->executeQuery(
-      'select u.*
+      'select u.*,
+      min_limit.min_limit,
+      max_limit.max_limit,
+      emails.email_addresses
       from ' . $schema->str() . '.users u
-      where u.id in (:user_ids)
-      order by u.code asc', [
-        'user_ids' => $user_ids,
-      ], [
-        'user_ids' => ArrayParameterType::INTEGER,
-      ],
-    );
-
-    while ($row = $res->fetchAssociative()) {
-      $users[$row['id']] = $row;
-    }
-
-    return $users;
-  }
-
-  public function get_selected_min_limit(
-    array $account_ids,
-    Schema $schema,
-  ): array
-  {
-    $accounts = [];
-
-    $res = $this->db->executeQuery(
-      'select u.id,
-      u.code, u.name,
-      min_limit.min_limit
-			from ' . $schema->str() . '.users u
       left join lateral (
         select minl.min_limit
         from ' .
@@ -1086,32 +1067,6 @@ class UserRepository
         order by minl.created_at desc
         limit 1
       ) min_limit on true
-      where u.id in (:account_ids)', [
-        'account_ids' => $account_ids,
-      ], [
-        'account_ids' => ArrayParameterType::INTEGER,
-      ],
-    );
-
-    while ($row = $res->fetchAssociative()) {
-      $accounts[$row['id']] = $row;
-    }
-
-    return $accounts;
-  }
-
-  public function get_selected_max_limit(
-    array $account_ids,
-    Schema $schema,
-  ): array
-  {
-    $accounts = [];
-
-    $res = $this->db->executeQuery(
-      'select u.id,
-      u.code, u.name,
-      max_limit.max_limit
-			from ' . $schema->str() . '.users u
       left join lateral (
         select maxl.max_limit
         from ' . $schema->str() . '.max_limit maxl
@@ -1119,18 +1074,32 @@ class UserRepository
         order by maxl.created_at desc
         limit 1
       ) max_limit on true
-      where u.id in (:account_ids)', [
-        'account_ids' => $account_ids,
+      left join lateral (
+        select coalesce(jsonb_agg(c.value) 
+          filter (where c.value is not null), \'[]\') 
+          as email_addresses
+        from ' . $schema->str() . '.contact c
+        where c.user_id = u.id
+          and c.id_type_contact = (select t.id 
+            from ' . $schema->str() . '.type_contact t 
+            where t.abbrev = \'mail\')
+      ) emails on true    
+      where u.id in (:user_ids)
+      order by u.code asc', [
+        'user_ids' => $user_ids,
       ], [
-        'account_ids' => ArrayParameterType::INTEGER,
+        'user_ids' => ArrayParameterType::INTEGER,
       ],
     );
 
     while ($row = $res->fetchAssociative()) {
-      $accounts[$row['id']] = $row;
+      $users[$row['id']] = [
+        ...$row,
+        'email_addresses' => json_decode($row['email_addresses']),
+      ];
     }
 
-    return $accounts;
+    return $users;
   }
 
   private function get_sql_ary_on_status(

@@ -146,7 +146,7 @@
     {%- if cols.max_limit is defined and cols.max_limit -%}
     <td>
       {%- if u.max_limit is not null -%}
-        {{- l.txt_label(u.max_limit, 'danger') -}}
+        {{- l.txt_label(u.max_limit, 'success') -}}
       {%- elseif system_max_limit is not null -%}
         {{- l.txt_label(system_max_limit, 'default') -}}
       {%- else -%}

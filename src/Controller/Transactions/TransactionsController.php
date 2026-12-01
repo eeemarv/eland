@@ -292,18 +292,6 @@ class TransactionsController extends AbstractController
     $transactions = $fetched_data['transactions'];
     $count_ary = $fetched_data['count_ary'];
 
-    if ($_is_self)
-    {
-      $guest_fallback = [
-        'route' =>  'transactions',
-        'params'  => [
-          'schema'  => $pp->schema(),
-          'role_short'  => 'g',
-          'uid' => $su->id(),
-        ]  
-      ];
-    }
-
     return $this->render('transactions/transactions_list.html.twig', [
       'sel'                   => $sel,
       'filter_form'           => $filter_form->createView(),
@@ -317,7 +305,6 @@ class TransactionsController extends AbstractController
       'pag_params'            => $pag_params,
       'transactions'          => $transactions,
       'count_ary'             => $count_ary,
-      'guest_fallback'        => $guest_fallback ?? null, 
     ]);
   }
 }

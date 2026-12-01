@@ -44,7 +44,8 @@ class LogFlashListener
 
     $session = $request->getSession();
 
-    if (!$session instanceof FlashBagAwareSessionInterface) {
+    if (!$session instanceof FlashBagAwareSessionInterface) 
+    {
       return;
     }
 

@@ -5,38 +5,19 @@ namespace App\Controller\Users;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Command\UsersBulk\UsersBulkAdminCommentsCommand;
-use App\Command\UsersBulk\UsersBulkCommentsCommand;
-use App\Command\UsersBulk\UsersBulkEmailCommand;
-use App\Command\UsersBulk\UsersBulkFullNameAccessCommand;
-use App\Command\UsersBulk\UsersBulkMaxLimitCommand;
-use App\Command\UsersBulk\UsersBulkMinLimitCommand;
-use App\Command\UsersBulk\UsersBulkPeriodicOverviewEnCommand;
-use App\Command\UsersBulk\UsersBulkRoleCommand;
-use App\Command\UsersBulk\UsersBulkStatusCommand;
 use App\Command\Users\UsersColsCommand;
-use App\Command\UsersBulk\UsersBulkAccountLeavingCommand;
-use App\Command\UsersBulk\UsersBulkActiveCommand;
-use App\Command\UsersBulk\UsersBulkTagsAddCommand;
-use App\Command\UsersBulk\UsersBulkTagsDelCommand;
-use App\Email\UserBulk\Copy\EmailUserBulkCopyMessage;
-use App\Email\UserBulk\Message\EmailUserBulkMessageMessage;
+use App\Form\Handler\UsersBulk\UsersBulkAccountLeavingFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkActiveFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkAdminCommentsFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkCommentsFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkEmailFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkFullNameAccessFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkMaxLimitFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkMinLimitFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkTagsAddFormHandler;
+use App\Form\Handler\UsersBulk\UsersBulkTagsDelFormHandler;
 use App\Form\Type\Filter\QTextSearchFilterType;
-use App\Form\Type\UsersBulk\UsersBulkAdminCommentsType;
-use App\Form\Type\UsersBulk\UsersBulkCommentsType;
-use App\Form\Type\UsersBulk\UsersBulkEmailType;
-use App\Form\Type\UsersBulk\UsersBulkFullNameAccessType;
-use App\Form\Type\UsersBulk\UsersBulkMaxLimitType;
-use App\Form\Type\UsersBulk\UsersBulkMinLimitType;
-use App\Form\Type\UsersBulk\UsersBulkPeriodicOverviewEnType;
-use App\Form\Type\UsersBulk\UsersBulkRoleType;
-use App\Form\Type\UsersBulk\UsersBulkStatusType;
 use App\Form\Type\Users\UsersColsType;
-use App\Form\Type\UsersBulk\UsersBulkAccountLeavingType;
-use App\Form\Type\UsersBulk\UsersBulkActiveType;
-use App\Form\Type\UsersBulk\UsersBulkTagsAddType;
-use App\Form\Type\UsersBulk\UsersBulkTagsDelType;
-use App\Render\AccountRender;
 use App\Repository\AccountRepository;
 use App\Repository\ContactRepository;
 use App\Repository\LoginRepository;
@@ -44,7 +25,6 @@ use App\Repository\MessageRepository;
 use App\Repository\MollieRepository;
 use App\Repository\TagRepository;
 use App\Repository\TransactionRepository;
-use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -53,13 +33,10 @@ use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use App\Service\UserCacheService;
-use App\Service\VarRouteService;
 use Symfony\Component\Form\Form;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AsController]
 class UsersController extends AbstractController
@@ -88,31 +65,80 @@ class UsersController extends AbstractController
     string $view,
     AccountRepository $account_repository,
     UserRepository $user_repository,
-    UserLogRepository $user_log_repository,
     ContactRepository $contact_repository,
     MollieRepository $mollie_repository,
     TagRepository $tag_repository,
     MessageRepository $message_repository,
     TransactionRepository $transaction_repository,
     LoginRepository $login_repository,
-    AccountRender $account_render,
     ConfigService $config_service,
     ItemAccessService $item_access_service,
-    UserCacheService $user_cache_service,
-    MessageBusInterface $bus,
-    SessionInterface $session,
     PageParamsService $pp,
     SessionUserService $su,
-    VarRouteService $vr,
+    UrlGeneratorInterface $url_generator,
+    UsersBulkCommentsFormHandler $comments_form_handler,
+    UsersBulkAdminCommentsFormHandler $admin_comments_form_handler,
+    UsersBulkTagsAddFormHandler $tags_add_form_handler,
+    UsersBulkTagsDelFormHandler $tags_del_form_handler,
+    UsersBulkFullNameAccessFormHandler $full_name_access_form_handler,
+    UsersBulkMinLimitFormHandler $min_limit_form_handler,
+    UsersBulkMaxLimitFormHandler $max_limit_form_handler,
+    UsersBulkActiveFormHandler $active_form_handler,
+    UsersBulkAccountLeavingFormHandler $account_leaving_form_handler,
+    UsersBulkEmailFormHandler $email_form_handler,
   ):Response
   {
+    $is_list = $view === 'list';
+    $is_map = $view === 'map';
+    $is_tiles = $view === 'tiles';
+    $session = $request->getSession();
+
+    if ($is_map 
+      && !$config_service->get_bool(
+        config_id: 'users.view.map.enabled',
+        schema: $pp->schema_o()
+      )
+    )
+    {
+      return $this->redirectToRoute(
+        route: 'users', 
+        parameters: [
+          ...$pp->ary(),
+          'view'  => 'list',
+          'status'  => $status,
+        ],
+      );
+    }
+
+    if ($is_tiles 
+      && !$config_service->get_bool(
+        config_id: 'users.view.tiles.enabled',
+        schema: $pp->schema_o()
+      )
+    )
+    {
+      return $this->redirectToRoute(
+        route: 'users', 
+        parameters: [
+          ...$pp->ary(),
+          'view'  => 'list',
+          'status'  => $status,
+        ],
+      );
+    }
+
     if (
       !$pp->is_admin() 
       && !in_array($status, ['active', 'new', 'leaving', 'intersystem'])
     )
     {
-      throw $this->createAccessDeniedException(
-        'No access for status: ' . $status
+      return $this->redirectToRoute(
+        route: 'users', 
+        parameters: [
+          ...$pp->ary(),
+          'status'  => 'active',
+          'view'  => $view,
+        ],
       );
     }
 
@@ -178,1364 +204,182 @@ class UsersController extends AbstractController
       schema: $pp->schema_o(),
     );
 
-    $filter_form = $this->createForm(QTextSearchFilterType::class);
-    $filter_form->handleRequest($request);
+    /** 
+     * Map 
+     * */
 
-    /**
-     * Begin bulk POST
-     */
-
-    $bulk_email_form = null;
-    $bulk_full_name_access_form = null;
-    $bulk_role_form = null;
-    $bulk_status_form = null;
-    $bulk_comments_form = null;
-    $bulk_admin_comments_form = null;
-    $bulk_min_limit_form = null;
-    $bulk_max_limit_form = null;
-    $bulk_periodic_overview_en_form = null;
-    $bulk_active_form = null;
-    $bulk_leaving_form = null;
-    $bulk_tags_add_form = null;
-    $bulk_tags_del_form = null;
-
-    if ($pp->is_admin())
+    if ($is_map)
     {
-      $bulk_email_command = new UsersBulkEmailCommand();
-      $bulk_email_form = $this->createForm(
-        type: UsersBulkEmailType::class,
-        data: $bulk_email_command,
-      );
-      $bulk_email_form->handleRequest($request);
-    }
+      $map_markers = [];
 
-    if (isset($bulk_email_form)
-      && $bulk_email_form->isSubmitted()
-      && $bulk_email_form->isValid()
-      && $config_service->get_bool(
-        config_id: 'mail.enabled',
-        schema: $pp->schema_o(),
-      )
-      && !$su->is_master()
-      && isset($bulk_email_command)
-    )
-    {
-      $selected = $bulk_email_command->selected;
-      $subject = $bulk_email_command->subject;
-      $json_content = $bulk_email_command->json_content;
-      $copy = $bulk_email_command->copy;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-      $user_ids_sent = [];
-      $user_ids_not_sent = [];
-
-      $m_users = $user_repository->get_users_with_email_addresses(
-        user_ids: $s_user_ids,
+      $users_adr_ary = $user_repository->get_all_active_with_addresses(
+        current_user_id: $su->id(),
+        current_user_schema: $su->schema_o(),
         schema: $pp->schema_o(),
       );
 
-      $flash_sent_ary = [];
-      $flash_not_sent_ary = [];
+      $users = [];
+      $no_address_ary = [];
+      $not_geocoded_ary = [];
+      $hidden_ary = [];
 
-      foreach ($m_users as $u)
+      foreach ($users_adr_ary as $user_id => $u_ary)
       {
-        if (count($u['email_addresses']))
+        $username = $u_ary[0]['code'] ?? '***';
+        $username .= ' ';
+        $username .= $u_ary[0]['name'] ?? '***';
+
+        $users[$user_id] = [
+          ...$u_ary,
+          'username'  => $username,
+        ];
+
+        foreach ($u_ary as $u)
         {
-          $user_ids_sent[] = $u['id'];
-          $flash_sent_ary[] = $u;
-        }
-        else
-        {
-          $user_ids_not_sent[] = $u['id'];
-          $flash_not_sent_ary[] = $u;
-        }
-      }
-
-      if (count($user_ids_sent))
-      {
-        $m_message = new EmailUserBulkMessageMessage(
-          sender_id: $su->id(),
-          user_ids: $user_ids_sent,
-          content: $content,
-          subject: $subject,
-          schema: $pp->schema_o(),
-        );
-        $bus->dispatch($m_message);
-
-        if ($copy)
-        {
-          $m_copy = new EmailUserBulkCopyMessage(
-            sender_id: $su->id(),
-            user_ids_sent: $user_ids_sent,
-            user_ids_not_sent: $user_ids_not_sent,
-            content: $content,
-            subject: $subject,
-            schema: $pp->schema_o(),
-          );
-          $bus->dispatch($m_copy);
-        }
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key'   => 'flash.email.sent_to',
-          'params'  => [
-            'count' => count($flash_sent_ary),
-          ],
-      ]);
-      foreach($flash_sent_ary as $u)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'user'  => $u,
-          ],
-        );
-      }
-      if (count($flash_not_sent_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key'   => 'flash.email.not_sent_to',
-            'params'  => [
-              'count' => count($flash_not_sent_ary),
-          ],
-        ]);
-      }
-      foreach($flash_not_sent_ary as $u)
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'user'  => $u,
-          ],
-        );
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    /**
-     * Bulk actions
-     */
-
-    if ($full_name_enabled
-      && $pp->is_admin()
-    )
-    {
-      $bulk_full_name_access_command = new UsersBulkFullNameAccessCommand();
-      $bulk_full_name_access_form = $this->createForm(
-        type: UsersBulkFullNameAccessType::class,
-        data: $bulk_full_name_access_command,
-      );
-      $bulk_full_name_access_form->handleRequest($request);
-    }
-
-    if (isset($bulk_full_name_access_form)
-      && $bulk_full_name_access_form->isSubmitted()
-      && $bulk_full_name_access_form->isValid()
-      && isset($bulk_full_name_access_command)
-    )
-    {
-      $selected = $bulk_full_name_access_command->selected;
-      $access = $bulk_full_name_access_command->access;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['full_name_access'] === $access)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-      if (count($change_ary))
-      {
-        $user_repository->set_bulk_full_name_access(
-          full_name_access: $access,
-          user_ids: $change_ary,
-          schema: $pp->schema_o(),
-        );
-        foreach ($change_ary as $uid)
-        {
-          $user_cache_service->clear(
-            id: $uid,
-            schema: $pp->schema(),
-          );
-        }
-
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.full_name_access.flash.success',
-            'params'  => [
-              'count' => count($change_ary),
-            ],
-          ],
-        );
-        foreach ($change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($no_change_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change_for',
-            'params'  => [
-              'count' => count($no_change_ary),
-            ],
-          ],
-        );
-        foreach ($no_change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($comments_enabled
-      && $pp->is_admin())
-    {
-      $bulk_comments_command = new UsersBulkCommentsCommand();
-      $bulk_comments_form = $this->createForm(
-        type: UsersBulkCommentsType::class,
-        data: $bulk_comments_command,
-      );
-      $bulk_comments_form->handleRequest($request);
-    }
-
-    if ($bulk_comments_form
-      && $bulk_comments_form->isSubmitted()
-      && $bulk_comments_form->isValid()
-      && isset($bulk_comments_command)
-    )
-    {
-      $selected = $bulk_comments_command->selected;
-      $comments = $bulk_comments_command->comments;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['comments'] === $comments)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-      $user_repository->set_bulk_comments(
-        comments: $comments,
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $user_cache_service->clear(
-          id: $uid,
-          schema: $pp->schema(),
-        );
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_list.bulk.comments.flash.success',
-          'params'  => [
-            'count' => count($s_user_ids),
-          ],
-        ],
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: $account_render->link($uid, $pp->ary()),
-        );
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($admin_comments_enabled
-      && $pp->is_admin())
-    {
-      $bulk_admin_comments_command = new UsersBulkAdminCommentsCommand();
-      $bulk_admin_comments_form = $this->createForm(
-        type: UsersBulkAdminCommentsType::class,
-        data: $bulk_admin_comments_command,
-      );
-      $bulk_admin_comments_form->handleRequest($request);
-    }
-
-    if ($bulk_admin_comments_form
-      && $bulk_admin_comments_form->isSubmitted()
-      && $bulk_admin_comments_form->isValid()
-      && isset($bulk_admin_comments_command)
-    )
-    {
-      $selected = $bulk_admin_comments_command->selected;
-      $admin_comments = $bulk_admin_comments_command->admin_comments;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['admin_comments'] === $admin_comments)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-      $user_repository->set_bulk_admin_comments(
-        admin_comments: $admin_comments,
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $user_cache_service->clear(
-          id: $uid,
-          schema: $pp->schema(),
-        );
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_list.bulk.admin_comments.flash.success',
-          'params'  => [
-            'count' => count($s_user_ids),
-          ],
-        ],
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: $account_render->link($uid, $pp->ary()),
-        );
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($pp->is_admin())
-    {
-      $bulk_status_command = new UsersBulkStatusCommand();
-      $bulk_status_form = $this->createForm(
-        type: UsersBulkStatusType::class,
-        data: $bulk_status_command,
-      );
-      $bulk_status_form->handleRequest($request);
-    }
-
-    if ($bulk_status_form
-      && $bulk_status_form->isSubmitted()
-      && $bulk_status_form->isValid()
-      && isset($bulk_status_command)
-    )
-    {
-      $selected = $bulk_status_command->selected;
-      $status = $bulk_status_command->status;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['status'] === $status)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-
-      $user_repository->set_bulk_status(
-        status: $status,
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $user_cache_service->clear(
-          id: $uid,
-          schema: $pp->schema(),
-        );
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_list.bulk.status.flash.success',
-          'params'  => [
-            'count' => count($s_user_ids),
-          ],
-        ],
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: $account_render->link($uid, $pp->ary(),
-        ));
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    /*
-
-    if ($pp->is_admin())
-    {
-      $bulk_role_command = new UsersBulkRoleCommand();
-      $bulk_role_form = $this->createForm(
-        type: UsersBulkRoleType::class,
-        data: $bulk_role_command,
-        options: [
-          'log_comment_enabled' => true,
-        ],
-      );
-      $bulk_role_form->handleRequest($request);
-    }
-
-    if ($bulk_role_form
-      && $bulk_role_form->isSubmitted()
-      && $bulk_role_form->isValid()
-      && isset($bulk_role_command)
-    )
-    {
-      $selected = $bulk_role_command->selected;
-      $role = $bulk_role_command->role;
-      $log_comment = $bulk_role_command->get('log_comment')->getData();
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['role'] === $role)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-      $user_repository->set_bulk_role(
-        role: $role,
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $user_cache_service->clear(
-          id: $uid,
-          schema: $pp->schema(),
-        );
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_list.bulk.role.flash.success',
-          'params'  => [
-            'count' => count($s_user_ids),
-          ],
-        ],
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: $account_render->link($uid, $pp->ary()),
-        );
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-    */
-
-    if ($pp->is_admin())
-    {
-      $bulk_periodic_overview_en_command = new UsersBulkPeriodicOverviewEnCommand();
-      $bulk_periodic_overview_en_form = $this->createForm(
-        type: UsersBulkPeriodicOverviewEnType::class,
-        data: $bulk_periodic_overview_en_command,
-      );
-      $bulk_periodic_overview_en_form->handleRequest($request);
-    }
-
-    if ($bulk_periodic_overview_en_form
-      && $bulk_periodic_overview_en_form->isSubmitted()
-      && $bulk_periodic_overview_en_form->isValid()
-      && isset($bulk_periodic_overview_en_command)
-    )
-    {
-      $selected = $bulk_periodic_overview_en_command->selected;
-      $periodic_overview_en = $bulk_periodic_overview_en_command->periodic_overview_en;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['periodic_overview_en'] === $periodic_overview_en)
-        {
-          $no_change_ary[] = $uid;
-        }
-        else
-        {
-          $change_ary[] = $uid;
-        }
-      }
-
-      $user_repository->set_bulk_periodic_overview_en(
-        periodic_overview_en: $periodic_overview_en,
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $user_cache_service->clear(
-          id: $uid,
-          schema: $pp->schema(),
-        );
-      }
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_list.bulk.periodic_overview_en.flash.success',
-          'params'  => [
-            'count' => count($s_user_ids),
-          ],
-        ],
-      );
-      foreach ($s_user_ids as $uid)
-      {
-        $this->addFlash(
-          type: 'success',
-          message: $account_render->link($uid, $pp->ary()),
-        );
-      }
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($transactions_enabled
-      && $limits_enabled
-      && $pp->is_admin())
-    {
-      $bulk_min_limit_command = new UsersBulkMinLimitCommand();
-      $bulk_min_limit_form = $this->createForm(
-        type: UsersBulkMinLimitType::class,
-        data: $bulk_min_limit_command,
-      );
-      $bulk_min_limit_form->handleRequest($request);
-    }
-
-    if ($bulk_min_limit_form
-      && $bulk_min_limit_form->isSubmitted()
-      && $bulk_min_limit_form->isValid()
-      && isset($bulk_min_limit_command)
-    )
-    {
-      $selected = $bulk_min_limit_command->selected;
-      $min_limit = $bulk_min_limit_command->min_limit;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected_min_limit(
-        account_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['min_limit'] === $min_limit)
-        {
-          $no_change_ary[] = (int) $uid;
-        }
-        else
-        {
-          $change_ary[] = (int) $uid;
-        }
-      }
-
-      if (count($change_ary))
-      {
-        $account_repository->set_bulk_min_limit(
-          account_ids: $change_ary,
-          min_limit: $min_limit,
-          created_by: $su->id() ?: null,
-          schema: $pp->schema_o(),
-        );
-
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.min_limit.flash.success',
-            'params'  => [
-              'count' => count($change_ary),
-            ],
-          ],
-        );
-        foreach ($change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($no_change_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change_for',
-            'params'  => [
-              'count' => count($no_change_ary),
-            ],
-          ],
-        );
-        foreach ($no_change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($transactions_enabled
-      && $limits_enabled
-      && $pp->is_admin())
-    {
-      $bulk_max_limit_command = new UsersBulkMaxLimitCommand();
-      $bulk_max_limit_form = $this->createForm(
-        type: UsersBulkMaxLimitType::class,
-        data: $bulk_max_limit_command,
-      );
-      $bulk_max_limit_form->handleRequest($request);
-    }
-
-    if ($bulk_max_limit_form
-      && $bulk_max_limit_form->isSubmitted()
-      && $bulk_max_limit_form->isValid()
-      && isset($bulk_max_limit_command)
-    )
-    {
-      $selected = $bulk_max_limit_command->selected;
-      $max_limit = $bulk_max_limit_command->max_limit;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected_max_limit(
-        account_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['max_limit'] === $max_limit)
-        {
-          $no_change_ary[] = (int) $uid;
-        }
-        else
-        {
-          $change_ary[] = (int) $uid;
-        }
-      }
-
-      if (count($change_ary))
-      {
-        $account_repository->set_bulk_max_limit(
-          account_ids: $change_ary,
-          max_limit: $max_limit,
-          created_by: $su->id() ?: null,
-          schema: $pp->schema_o(),
-        );
-
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.max_limit.flash.success',
-            'params'  => [
-              'count' => count($change_ary),
-            ],
-          ],
-        );
-        foreach ($change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($no_change_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change_for',
-            'params'  => [
-              'count' => count($no_change_ary),
-            ],
-          ],
-        );
-        foreach ($no_change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($pp->is_admin())
-    {
-      $bulk_active_command = new UsersBulkActiveCommand();
-      $bulk_active_form = $this->createForm(
-        type: UsersBulkActiveType::class,
-        data: $bulk_active_command,
-        options: [
-          'log_comment_enabled' => true,
-        ],
-      );
-      $bulk_active_form->handleRequest($request);
-    }
-
-    if ($bulk_active_form
-      && $bulk_active_form->isSubmitted()
-      && $bulk_active_form->isValid()
-      && isset($bulk_active_command)
-    )
-    {
-      $selected = $bulk_active_command->selected;
-      $is_active = $bulk_active_command->is_active;
-      $send_email = $bulk_active_command->send_email;
-      $send_email_cc = $bulk_active_command->send_email_cc;
-      $log_comment = $bulk_active_form->get('log_comment')->getData();
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['is_active'] === $is_active)
-        {
-          $no_change_ary[] = (int) $uid;
-        }
-        else
-        {
-          $change_ary[] = (int) $uid;
-        }
-      }
-
-      if (count($change_ary))
-      {
-        $user_repository->set_bulk_active(
-          is_active: $is_active,
-          user_ids: $change_ary,
-          schema: $pp->schema_o(),
-        );
-
-        $user_log_repository->bulk_insert(
-          users_old_data_ary: [],
-          new_data: [],
-          comment: $log_comment,
-          created_by: $su->id() ?: null,
-          route: $pp->route(),
-          action: 'active_edit',
-          schema: $pp->schema_o(),
-        );
-
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.max_limit.flash.success',
-            'params'  => [
-              'count' => count($change_ary),
-            ],
-          ],
-        );
-        foreach ($change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($no_change_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change_for',
-            'params'  => [
-              'count' => count($no_change_ary),
-            ],
-          ],
-        );
-        foreach ($no_change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($pp->is_admin()
-      && $transactions_enabled
-      && !in_array($status, ['pre-active', 'post-active', 'ip', 'im', 'extern', 'inactive'])
-    )
-    {
-      $bulk_leaving_command = new UsersBulkAccountLeavingCommand();
-      $bulk_leaving_form = $this->createForm(
-        type: UsersBulkAccountLeavingType::class,
-        data: $bulk_leaving_command,
-        options: [
-          'log_comment_enabled' => true,
-        ],
-      );
-      $bulk_leaving_form->handleRequest($request);
-    }
-
-    if ($bulk_leaving_form
-      && $bulk_leaving_form->isSubmitted()
-      && $bulk_leaving_form->isValid()
-      && isset($bulk_leaving_command)
-    )
-    {
-      $selected = $bulk_leaving_command->selected;
-      $is_leaving = $bulk_leaving_command->is_leaving;
-      $send_email = $bulk_active_command->send_email;
-      $send_email_cc = $bulk_active_command->send_email_cc;
-      $log_comment = $bulk_active_form->get('log_comment')->getData();
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $change_ary = [];
-      $no_change_ary = [];
-      $users_old_data_ary = [];
-
-      foreach($s_user_ary as $uid => $user)
-      {
-        if ($user['is_leaving'] === $is_leaving
-          || !$user['is_active']
-          || isset($user['remote_schema'])
-          || isset($user['remote_email'])
-        )
-        {
-          $no_change_ary[] = (int) $uid;
-        }
-        else
-        {
-          $change_ary[] = (int) $uid;
-          $users_old_data_ary[$uid] = [
-            'is_leaving'  => $is_leaving,
+          if (!isset($u['address']))
+          {
+            $no_address_ary[] = $user_id;
+            continue;
+          }
+
+          if (!$item_access_service->is_visible($u['access']))
+          {
+            if (!isset($hidden_ary[$user_id]))
+            {
+              $hidden_ary[$user_id] = 0;
+            }
+            $hidden_ary[$user_id]++;
+            continue;
+          }
+
+          if (!isset($u['latitude']) || !isset($u['longitude']))
+          {
+            if (!isset($not_geocoded_ary[$user_id]))
+            {
+              $not_geocoded_ary[$user_id] = 0;
+            }
+            $not_geocoded_ary[$user_id]++;
+            continue;
+          }
+
+          $map_markers[] = [
+            'lat' => $u['latitude'],
+            'lng' => $u['longitude'],
+            'distance'  => $u['distance'],
+            'address'  => $u['address'],
+            'username'  => $username,
+            'url'  => $url_generator->generate(
+              'users_show', [
+                ...$pp->ary(),
+                'id'  => $user_id,
+              ],
+              UrlGeneratorInterface::ABSOLUTE_URL),
           ];
         }
       }
 
-      if (count($change_ary))
-      {
-        $user_repository->set_bulk_leaving(
-          is_leaving: $is_leaving,
-          user_ids: $change_ary,
-          schema: $pp->schema_o(),
-        );
-
-        $meta_data = array_intersect_key((array) $bulk_leaving_command, [
-          'send_email'  => true,
-          'send_email_cc' => true,
-        ]);
-
-        $user_log_repository->bulk_insert(
-          users_old_data_ary: $users_old_data_ary,
-          new_data: ['is_leaving' => $is_leaving],
-          comment: $log_comment,
-          created_by: $su->id() ?: null,
-          route: $pp->route(),
-          action: 'active_edit',
-          schema: $pp->schema_o(),
-          meta_data: $meta_data,
-        );
-
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.leaving.flash.success',
-            'params'  => [
-              'count' => count($change_ary),
-            ],
-          ],
-        );
-
-        foreach ($change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($no_change_ary))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change_for',
-            'params'  => [
-              'count' => count($no_change_ary),
-            ],
-          ],
-        );
-
-        foreach ($no_change_ary as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
-    }
-
-    if ($tags_enabled && $pp->is_admin())
-    {
-      $bulk_tags_add_command = new UsersBulkTagsAddCommand();
-      $bulk_tags_add_form = $this->createForm(
-        type: UsersBulkTagsAddType::class,
-        data: $bulk_tags_add_command,
-        options: [
-          'log_comment_enabled' => true,
-        ],
-      );
-      $bulk_tags_add_form->handleRequest($request);
-    }
-
-    if ($bulk_tags_add_form
-      && $bulk_tags_add_form->isSubmitted()
-      && $bulk_tags_add_form->isValid()
-      && isset($bulk_tags_add_command)
-    )
-    {
-      $log_comment = $bulk_tags_add_form->get('log_comment')->getData();
-      $selected = $bulk_tags_add_command->selected;
-      [$tag_id] = $bulk_tags_add_command->tags;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
-      {
-        $s_user_ids[] = (int) trim($sel_id);
-      }
-
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $tag_ary = $tag_repository->get(
-        id: $tag_id,
-        tag_type: 'users',
-        schema: $pp->schema_o(),
-      );
-
-      if ($tag_ary === false)
-      {
-        throw new \Exception(
-          'Tag with id ' . $tag_id . ' not found'
-        );
-      }
-
-      $user_ids_added_tag = $tag_repository->add_tag_for_users(
-        user_ids: $s_user_ids,
-        tag_id: $tag_id,
-        comment: $log_comment,
-        route: $pp->route(),
-        created_by: $su->id() ?: null,
-        schema: $pp->schema_o(),
-      );
-
-      $tag = $this->renderView('component/tag.html.twig', [
-        'tag' => $tag_ary,
+      return $this->render('users/users_map.html.twig', [
+        'no_address_ary'  => $no_address_ary,
+        'hidden_ary'      => $hidden_ary,
+        'not_geocoded_ary'  => $not_geocoded_ary,
+        'users'     => $users,
+        'no_address_count'  => count($no_address_ary),
+        'hidden_count'      => array_sum($hidden_ary),
+        'not_geocoded_count'=> array_sum($not_geocoded_ary),
+        'map_markers'  => $map_markers,
       ]);
-
-      $user_ids_not_added_tag = array_diff($s_user_ids, $user_ids_added_tag);
-
-      if (count($user_ids_added_tag))
-      {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.tags_add.flash.success',
-            'params'  => [
-              'count' => count($user_ids_added_tag),
-              'tag'   => $tag,
-            ],
-            'is_raw' => true,
-          ],
-        );
-        foreach ($user_ids_added_tag as $uid)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      if (count($user_ids_not_added_tag))
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'users_list.bulk.tags_add.flash.warning',
-            'params'  => [
-              'count' => count($user_ids_not_added_tag),
-              'tag' => $tag,
-            ],
-            'is_raw' => true,
-          ],
-        );
-
-        foreach ($user_ids_not_added_tag as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
-      }
-
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
     }
 
-    if ($tags_enabled && $pp->is_admin())
+    /**
+     * End Map
+     */
+
+    $filter_form = $this->createForm(QTextSearchFilterType::class);
+    $filter_form->handleRequest($request);
+
+    /**
+     * Begin bulk POST for admin in list view
+     */
+
+    if ($pp->is_admin() && $is_list)
     {
-      $bulk_tags_del_command = new UsersBulkTagsDelCommand();
-      $bulk_tags_del_form = $this->createForm(
-        type: UsersBulkTagsDelType::class,
-        data: $bulk_tags_del_command,
-        options: [
-          'log_comment_enabled' => true,
+      $redirect = $this->redirectToRoute(
+        route: 'users',
+        parameters: [
+          ...$pp->ary(),
+          'view'  => $view,
+          'status'  => $status, 
         ],
-      );
-      $bulk_tags_del_form->handleRequest($request);
-    }
+      );    
 
-    if ($bulk_tags_del_form
-      && $bulk_tags_del_form->isSubmitted()
-      && $bulk_tags_del_form->isValid()
-      && isset($bulk_tags_del_command)
-    )
-    {
-      $log_comment = $bulk_tags_del_form->get('log_comment')->getData();
-      $selected = $bulk_tags_del_command->selected;
-      [$tag_id] = $bulk_tags_del_command->tags;
-      $select_ary = explode(',', $selected);
-      $s_user_ids = [];
-      foreach ($select_ary as $sel_id)
+      if ($email_form_handler->handle($request))
       {
-        $s_user_ids[] = (int) trim($sel_id);
+        return $redirect;        
       }
 
-      $s_user_ary = $user_repository->get_selected(
-        user_ids: $s_user_ids,
-        schema: $pp->schema_o(),
-      );
-
-      $tag_ary = $tag_repository->get(
-        id: $tag_id,
-        tag_type: 'users',
-        schema: $pp->schema_o(),
-      );
-
-      if ($tag_ary === false)
+      if ($full_name_enabled
+        && $full_name_access_form_handler->handle($request)
+      )
       {
-        throw new \Exception(
-          'Tag with id ' . $tag_id . ' not found'
-        );
+        return $redirect;
       }
 
-      $user_ids_del_tag = $tag_repository->del_tag_for_users(
-        user_ids: $s_user_ids,
-        tag_id: $tag_id,
-        comment: $log_comment,
-        route: $pp->route(),
-        created_by: $su->id() ?: null,
-        schema: $pp->schema_o(),
-      );
-
-      $tag = $this->renderView('component/tag.html.twig', [
-        'tag' => $tag_ary,
-      ]);
-
-      $user_ids_not_del_tag = array_diff($s_user_ids, $user_ids_del_tag);
-
-      if (count($user_ids_del_tag))
+      if ($comments_enabled
+        && $comments_form_handler->handle($request)
+      )
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_list.bulk.tags_del.flash.success',
-            'params'  => [
-              'count' => count($user_ids_del_tag),
-              'tag'   => $tag,
-            ],
-            'is_raw' => true,
-          ],
-        );
-        foreach ($user_ids_del_tag as $uid)
+        return $redirect;        
+      }
+
+      if ($admin_comments_enabled
+        && $admin_comments_form_handler->handle($request)
+      )
+      {
+        return $redirect;        
+      }
+
+      if ($transactions_enabled
+        && $limits_enabled
+      )
+      {
+        if ($min_limit_form_handler->handle($request))
         {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
+          return $redirect;   
+        }
+
+        if ($max_limit_form_handler->handle($request))
+        {
+          return $redirect;   
         }
       }
 
-      if (count($user_ids_not_del_tag))
+      if ($active_form_handler->handle($request))
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'users_list.bulk.tags_del.flash.warning',
-            'params'  => [
-              'count' => count($user_ids_not_del_tag),
-              'tag' => $tag,
-            ],
-            'is_raw' => true,
-          ],
-        );
-
-        foreach ($user_ids_not_del_tag as $uid)
-        {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'user'  => $s_user_ary[$uid],
-            ],
-          );
-        }
+        return $redirect;           
       }
 
-      return $this->redirectToRoute(
-        route: $vr->get('users'),
-        parameters: $pp->ary(),
-      );
+      if ($transactions_enabled
+        && in_array($status, ['active', 'new', 'leaving', 'all'])
+      )
+      {
+        if ($account_leaving_form_handler->handle($request))
+        {
+          return $redirect;           
+        }
+      }
+      
+      if ($tags_enabled)
+      {
+        if ($tags_add_form_handler->handle($request))
+        {
+          return $redirect;        
+        }
+
+        if ($tags_del_form_handler->handle($request))
+        {
+          return $redirect;        
+        }      
+      }      
     }
 
     /**
@@ -1829,8 +673,6 @@ class UsersController extends AbstractController
             }
           }
         }
-        error_log('====DISTANCE_ARY++++');
-        error_log(json_encode($distance_ary));
       }
     }
 
@@ -1873,7 +715,7 @@ class UsersController extends AbstractController
       );
     }
 
-    return $this->render('users/users_list.html.twig', [
+    return $this->render('users/users_' . $view . '.html.twig', [
       'sel'               => $sel,
       'users'             => $users,
       'cols'              => $cols_command,
@@ -1889,19 +731,16 @@ class UsersController extends AbstractController
       'transactions_from_date'  => $transactions_from_date ?? null,
       'filter_form'       => $filter_form->createView(),
       'row_count'         => count($users),
-      'bulk_email_form'   => $bulk_email_form?->createView(),
-      'bulk_full_name_access_form' => $bulk_full_name_access_form?->createView(),
-      'bulk_role_form' => $bulk_role_form?->createView(),
-      'bulk_status_form'  => $bulk_status_form?->createView(),
-      'bulk_comments_form'    => $bulk_comments_form?->createView(),
-      'bulk_admin_comments_form' => $bulk_admin_comments_form?->createView(),
-      'bulk_min_limit_form'     => $bulk_min_limit_form?->createView(),
-      'bulk_max_limit_form'     => $bulk_max_limit_form?->createView(),
-      'bulk_periodic_overview_en_form'     => $bulk_periodic_overview_en_form?->createView(),
-      'bulk_active_form'     => $bulk_active_form?->createView(),
-      'bulk_leaving_form'     => $bulk_leaving_form?->createView(),
-      'bulk_tags_add_form'     => $bulk_tags_add_form?->createView(),
-      'bulk_tags_del_form'     => $bulk_tags_del_form?->createView(),
+      'bulk_email_form'   => $email_form_handler->get_view(),
+      'bulk_full_name_access_form' => $full_name_access_form_handler->get_view(),
+      'bulk_admin_comments_form' => $admin_comments_form_handler->get_view(),
+      'bulk_min_limit_form'     => $min_limit_form_handler->get_view(),
+      'bulk_max_limit_form'     => $max_limit_form_handler->get_view(),
+      'bulk_active_form'     => $active_form_handler->get_view(),
+      'bulk_leaving_form'     => $account_leaving_form_handler->get_view(),
+      'bulk_comments_form'     => $comments_form_handler->get_view(),
+      'bulk_tags_add_form'     => $tags_add_form_handler->get_view(),
+      'bulk_tags_del_form'     => $tags_del_form_handler->get_view(),
       'cols_form'   => $cols_form->createView(),
     ]);
   }

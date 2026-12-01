@@ -241,7 +241,7 @@ flash:
     {count, plural,
       =0  {*-ERR-0-*}
       =1 {Geen wijziging voor 1 gebruiker}
-      other {Geen wijziging voor # gebruikers}
+      other {Geen wijziging voor {count, number} gebruikers}
     }
   maintenance: >-
     De website is niet beschikbaar
@@ -596,6 +596,15 @@ system_menu:
     }
   system: Systeem
 
+welcome:
+  title: Welkom bij {system_name}
+  currency: >-
+    Waardering bij {system_name} gebeurt met "{currency}".
+    {per_hour_ratio} {currency} stemt overeen met 1 uur.
+  back: >-
+    Je kan steeds terug naar je eigen Systeem via
+    de knop in het linkermenu bovenaan.
+
 #### Route related ####
 
 calendar:
@@ -699,7 +708,7 @@ cms_edit:
       {count, plural,
         =0 {Geen content aangepast}
         =1 {1 content block aangepast}
-        other {# content blokken aangepast}
+        other {{count, number} content blokken aangepast}
       }
 
 config:
@@ -963,13 +972,13 @@ contacts:
           {count, plural, 
             =0 { ** ERR-0- ** }
             =1 {Zichtbaarheid van 1 contact aangepast}
-            other {Zichtbaarheid van # contacten aangepast}
+            other {Zichtbaarheid van {count, number} contacten aangepast}
           }
         warning: >- 
           {count, plural, 
             =0 { ** ERR-0- ** }
             =1 {Zichtbaarheid van 1 contact niet aangepast}
-            other {Zichtbaarheid van # contacten niet aangepast}
+            other {Zichtbaarheid van {count, number} contacten niet aangepast}
           }
 
 contacts_add:
@@ -1067,7 +1076,7 @@ forum_del_topic:
     1: >-
       Eén reactie zal verwijderd worden.
     2: >-
-      {count} reacties zullen verwijderd worden.
+      {count, number} reacties zullen verwijderd worden.
 
 forum_edit_post:
   title: >-
@@ -1412,7 +1421,7 @@ mollie_checkout:
     {count, plural,
       =0 {Je hebt geen verzoek tot betaling.}
       =1 {Je hebt een openstaand verzoek tot betaling.}
-      other {Je hebt # openstaande verzoeken tot betaling.}
+      other {Je hebt {count, number} openstaande verzoeken tot betaling.}
     }
   flash:
     test_modus: >-
@@ -1626,7 +1635,7 @@ mollie_payments_add:
         =0 {** ERR **}
         =1 {1 betalingsverzoek met omschrijving
         "{description}" aangemaakt voor}
-        other {# betalingsverzoeken met omschrijving
+        other {{count, number} betalingsverzoeken met omschrijving
         "{description}" aangemaakt voor}
       }
 
@@ -1853,7 +1862,7 @@ transactions:
             =0 {** ERR **}
             =1 {Diensten/spullen veld van 1
             transactie aangepast}
-            other {Diensten/spullen veld van #
+            other {Diensten/spullen veld van {count, number}
             transacties aangepast}
           }
         warning: >- 
@@ -1861,7 +1870,7 @@ transactions:
             =0 {** ERR **}
             =1 {Diensten/spullen veld van 1
             transactie NIET aangepast}
-            other {Diensten/spullen veld van #
+            other {Diensten/spullen veld van {count, number}
             transacties NIET aangepast}
           }          
 
@@ -2025,7 +2034,7 @@ transactions_mass_many_to_one:
       {count, plural,
         0 {** ERR **}
         1 {1 transactie}
-        other {# transacties}
+        other {{count, number} transacties}
       } met omschrijving "{description}"
       voor in totaal {total_amount} {currency}
       naar account {oa}{to_account}{ca} van accounts
@@ -2037,7 +2046,7 @@ transactions_mass_one_to_many:
       {count, plural,
         0 {** ERR **}
         1 {1 transactie}
-        other {# transacties}
+        other {{count, number} transacties}
       } met omschrijving "{description}"
       voor in totaal {total_amount} {currency}
       van account
@@ -2634,47 +2643,19 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
+            =0 {** ERR **}
             =1 {Zichtbaarheid volledige naam aangepast
             van 1 gebruiker}
             other {Zichtbaarheid volledige naam aangepast
-            van # gebruikers}
+            van {count, number} gebruikers}
           }
-    role:
-      menu: Rechten/rol
-      title: Rechten/rol Aanpassen
-      warning: >-
-        Let op, de rechten/rol
-        van de geselecteerde gebruikers
-        wordt overschreven!
-      warning_intersystem: >-
-        InterSysteem accounts kunnen geen
-        rechten/rol krijgen. Deze accounts
-        kunnen niet inloggen.
-      flash:
-        success: >-
+        warning: >-
           {count, plural,
-            =0 {}
-            =1 {Rechten/rol aangepast
+            =0 {** ERR **}
+            =1 {Zichtbaarheid volledige naam niet aangepast
             van 1 gebruiker}
-            other {Rechten/rol aangepast
-            van # gebruikers}
-          }
-    status:
-      menu: Status
-      title: Status Aanpassen
-      warning: >-
-        Let op, de status
-        van de geselecteerde gebruikers
-        wordt overschreven!
-      flash:
-        success: >-
-          {count, plural,
-            =0 {}
-            =1 {Status aangepast
-            van 1 gebruiker}
-            other {Status aangepast
-            van # gebruikers}
+            other {Zichtbaarheid volledige naam niet aangepast
+            van {count, number} gebruikers}
           }
     comments:
       menu: Commentaar
@@ -2686,11 +2667,19 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
+            =0 {** ERR **}
             =1 {Commentaar aangepast
             voor 1 gebruiker}
             other {Commentaar aangepast
-            voor # gebruikers}
+            voor {count, number} gebruikers}
+          }
+        warning: >-
+          {count, plural,
+            =0 {** ERR **}
+            =1 {Commentaar niet aangepast
+            voor 1 gebruiker}
+            other {Commentaar niet aangepast
+            voor {count, number} gebruikers}
           }
     admin_comments:
       menu: Commentaar van de Admin
@@ -2702,11 +2691,19 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
+            =0 {** ERR **}
             =1 {Commentaar van de admin aangepast
             voor 1 gebruiker}
             other {Commentaar van de admin aangepast
-            voor # gebruikers}
+            voor {count, number} gebruikers}
+          }
+        warning: >-
+          {count, plural,
+            =0 {** ERR **}
+            =1 {Commentaar van de admin niet aangepast
+            voor 1 gebruiker}
+            other {Commentaar van de admin niet aangepast
+            voor {count, number} gebruikers}
           }
     min_limit:
       menu: Minumum Account Limiet
@@ -2718,13 +2715,30 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
-            =1 {Minimum limiet aangepast naar
-            {min_limit} {currency}
-            van 1 account}
-            other {Minimum limiet aangepast
-            naar {min_limit} {currency}
-            van # accounts}
+            =0 {** ERR **}
+            =1 {{deleted, select, 
+              yes {Minimum limiet verwijderd van
+              1 account}
+              no {Minimum limiet aangepast naar
+              {min_limit} {currency} van 1 account}
+              other {** ERR **}
+              }}
+            other {{deleted, select,
+              yes {Minimum limiet verwijderd van 
+              {count, number} accounts}
+              no {Minimum limiet aangepast
+              naar {min_limit} {currency}
+              van {count, number} accounts}
+              other {** ERR **}
+              }}
+          }
+        warning: >-
+          {count, plural,
+            =0 {** ERR **}
+            =1 {Minimum limiet ongewijzigd voor
+            1 account}
+            other {Minimum limiet ongewijzigd voor
+            {count, number} accounts}
           }
     max_limit:
       menu: Maximum Account Limiet
@@ -2736,41 +2750,30 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
-            =1 {Maximum limiet aangepast naar
-            {max_limit} {currency}
-            van 1 account}
-            other {Maximum limiet aangepast naar
-            {max_limit} {currency}
-            van # accounts}
+            =0 {** ERR **}
+            =1 {{deleted, select, 
+              yes {Maximum limiet verwijderd van
+              1 account}
+              no {Maximum limiet aangepast naar
+              {max_limit} {currency} van 1 account}
+              other {** ERR **}
+              }}
+            other {{deleted, select,
+              yes {Maximum limiet verwijderd van 
+              {count, number} accounts}
+              no {Maximum limiet aangepast
+              naar {max_limit} {currency}
+              van {count, number} accounts}
+              other {** ERR **}
+              }}
           }
-    periodic_overview_en:
-      menu: Periodieke Overzichts Email (aan/uit)
-      title: >-
-        Periodieke Overzichts Email ontvangst (aan/uit) aanpassen
-      warning: >-
-        Let op, de instelling ontvangst van de
-        periodieke email
-        van de geselecteerde gebruikers
-        wordt overschreven!
-      flash:
-        success: >-
+        warning: >-
           {count, plural,
-            =0 {}
-            =1 {{enabled, select,
-              yes {Ontvangst periodieke overzichts email
-              ingeschakeld voor 1 gebruiker}
-              no {Ontvangst periodieke overzichts email
-              uitgeschakeld voor 1 gebruiker}
-              other {**ERR**}
-            }}
-            other {{enabled, select,
-              yes {Ontvangst periodieke overzichts email
-              ingeschakeld voor # gebruikers}
-              no {Ontvangst periodieke overzichts email
-              uitgeschakeld voor # gebruikers}
-              other {**ERR**}
-            }}
+            =0 {** ERR **}
+            =1 {Maximum limiet ongewijzigd voor
+            1 account}
+            other {Maximum limiet ongewijzigd voor
+            {count, number} accounts}
           }
     active:
       menu: Actief
@@ -2778,16 +2781,23 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
-            =1 {{enabled, select,
+            =0 {** ERR **}
+            =1 {{activated, select,
               yes {1 gebruiker geactiveerd}
-              no {1 gebruiker gedeactiveerd}
-              other {**ERR**}}
-            other {{enabled, select,
-              yes { # gebruikers geactiveerd}
-              no { # gebruikers gedeactiveerd}
+              no {1 gebruiker gedesactiveerd}
               other {**ERR**}
-            }
+              }}
+            other {{activated, select,
+              yes {{count, number} gebruikers geactiveerd}
+              no {{count, number} gebruikers gedesactiveerd}
+              other {**ERR**}
+              }}
+          }
+        warning: >-
+          {count, plural,
+            =0 {** ERR **}
+            =1 {1 Gebruiker ongewijzigd}
+            other {{count, number} Gebruikers ongewijzigd}
           }
     leaving:
       menu: Uitstappers
@@ -2795,16 +2805,23 @@ users_list:
       flash:
         success: >-
           {count, plural,
-            =0 {}
-            =1 {{enabled, select,
+            =0 {** ERR **}
+            =1 {{leaving, select,
               yes {1 gebruikersaccount is uitstapper}
               no {1 gebruikersaccount is geen uitstapper}
-              other {**ERR**}}
-            other {{enabled, select,
-              yes {# gebruikersaccounts zijn uitstappers}
-              no {# gebruikersaccounts zijn geen uitstappers}
               other {**ERR**}
-            }
+              }}
+            other {{leaving, select,
+              yes {{count, number} gebruikersaccounts zijn uitstappers}
+              no {{count, number} gebruikersaccounts zijn geen uitstappers}
+              other {**ERR**}
+              }}
+          }
+        warning: >-
+          {count, plural,
+            =0 {** ERR **}
+            =1 {1 Gebruiker ongewijzigd}
+            other {{count, number} Gebruikers ongewijzigd}
           }
     tags_add:
       menu: Tag toevoegen
@@ -2822,14 +2839,14 @@ users_list:
           {count, plural,
             =0 {** ERR **}
             =1 {Bij 1 gebruiker is tag {tag} toegevoegd}
-            other {Bij # gebruikers is tag {tag} toegevoegd}
+            other {Bij {count, number} gebruikers is tag {tag} toegevoegd}
           }
         warning: >-
           {count, plural,
             =0 {** ERR **}
             =1 {Bij 1 gebruiker kon tag {tag} niet toegevoegd
             worden}
-            other {Bij # gebruikers kon tag {tag} niet toegevoegd
+            other {Bij {count, number} gebruikers kon tag {tag} niet toegevoegd
             worden}
           }
     tags_del:
@@ -2849,14 +2866,14 @@ users_list:
           {count, plural,
             =0 {** ERR **}
             =1 {Van 1 gebruiker is tag {tag} verwijderd}
-            other {Van # gebruikers is tag {tag} verwijderd}
+            other {Van {count, number} gebruikers is tag {tag} verwijderd}
           }
         warning: >-
           {count, plural,
             =0 {** ERR **}
             =1 {Bij 1 gebruiker kon tag {tag} niet verwijderd
             worden}
-            other {Bij # gebruikers kon tag {tag} niet verwijderd
+            other {Bij {count, number} gebruikers kon tag {tag} niet verwijderd
             worden}
           }
 
@@ -3016,11 +3033,3 @@ users_tags_logs:
     Tag Historiek van gebruiker {user}
   current_tags: Huidige tags
 
-welcome:
-  title: Welkom bij {system_name}
-  currency: >-
-    Waardering bij {system_name} gebeurt met "{currency}".
-    {per_hour_ratio} {currency} stemt overeen met 1 uur.
-  back: >-
-    Je kan steeds terug naar je eigen Systeem via
-    de knop in het linkermenu bovenaan.

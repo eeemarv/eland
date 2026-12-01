@@ -2,10 +2,6 @@
     and bulk_full_name_access_form.vars.submitted
     and not bulk_full_name_access_form.vars.valid
   ? 'full_name_access'
-  : bulk_status_form is not null
-    and bulk_status_form.vars.submitted
-    and not bulk_status_form.vars.valid
-  ? 'status'
   : bulk_comments_form is not null
     and bulk_comments_form.vars.submitted
     and not bulk_comments_form.vars.valid
@@ -22,10 +18,6 @@
     and bulk_max_limit_form.vars.submitted
     and not bulk_max_limit_form.vars.valid
   ? 'max_limit'
-  : bulk_periodic_overview_en_form is not null
-    and bulk_periodic_overview_en_form.vars.submitted
-    and not bulk_periodic_overview_en_form.vars.valid
-  ? 'periodic_overview_en'
   : bulk_active_form is not null
     and bulk_active_form.vars.submitted
     and not bulk_active_form.vars.valid
@@ -45,10 +37,9 @@
   : 'email' -%}
 
 {%- set field_dropdown_en = active_tab in [
-  'full_name_access', 'role', 'status',
+  'full_name_access', 'role', 
   'comments', 'admin_comments',
-  'min_limit', 'max_limit',
-  'periodic_overview_en'] -%}
+  'min_limit', 'max_limit'] -%}
 {%- set tags_dropdown_en = active_tab in [
   'tags_add', 'tags_del'] -%}
 
@@ -82,22 +73,6 @@
             </li>
           {%- endif -%}
 
-          {%- if bulk_role_form is not null -%}
-            <li{%- if active_tab == 'role' %} class"active"{%- endif -%}>
-              <a href="#role_tab" data-toggle="tab">
-                {{- 'users_list.bulk.role.menu'|trans -}}
-              </a>
-            </li>
-          {%- endif -%}
-
-          {%- if bulk_status_form is not null -%}
-            <li{%- if active_tab == 'status' %} class"active"{%- endif -%}>
-              <a href="#status_tab" data-toggle="tab">
-                {{- 'users_list.bulk.status.menu'|trans -}}
-              </a>
-            </li>
-          {%- endif -%}
-
           {%- if bulk_comments_form is not null -%}
             <li{%- if active_tab == 'comments' %} class"active"{%- endif -%}>
               <a href="#comments_tab" data-toggle="tab">
@@ -126,14 +101,6 @@
             <li{%- if active_tab == 'max_limit' %} class"active"{%- endif -%}>
               <a href="#max_limit_tab" data-toggle="tab">
                 {{- 'users_list.bulk.max_limit.menu'|trans -}}
-              </a>
-            </li>
-          {%- endif -%}
-
-          {%- if bulk_periodic_overview_en_form is not null -%}
-            <li{%- if active_tab == 'periodic_overview_en' %} class"active"{%- endif -%}>
-              <a href="#periodic_overview_en_tab" data-toggle="tab">
-                {{- 'users_list.bulk.periodic_overview_en.menu'|trans -}}
               </a>
             </li>
           {%- endif -%}
@@ -214,32 +181,6 @@
       </div>
       {%- endif -%}
 
-      {%- if bulk_role_form is not null -%}
-      <div
-        role="tabpanel"
-        class="tab-pane{%- if active_tab == 'role' %}  active{%- endif -%}"
-        id="role_tab"
-      >
-        <h4>
-          {{- 'users_list.bulk.role.title'|trans -}}
-        </h4>
-        {%- include 'users/list/users_list_bulk_role_form.html.twig' -%}
-      </div>
-      {%- endif -%}
-
-      {%- if bulk_status_form is not null -%}
-      <div
-        role="tabpanel"
-        class="tab-pane{%- if active_tab == 'status' %}  active{%- endif -%}"
-        id="status_tab"
-      >
-        <h4>
-          {{- 'users_list.bulk.status.title'|trans -}}
-        </h4>
-        {%- include 'users/list/users_list_bulk_status_form.html.twig' -%}
-      </div>
-      {%- endif -%}
-
       {%- if bulk_comments_form is not null -%}
       <div
         role="tabpanel"
@@ -289,19 +230,6 @@
           {{- 'users_list.bulk.max_limit.title'|trans -}}
         </h4>
         {%- include 'users/list/users_list_bulk_max_limit_form.html.twig' -%}
-      </div>
-      {%- endif -%}
-
-      {%- if bulk_periodic_overview_en_form is not null -%}
-      <div
-        role="tabpanel"
-        class="tab-pane{%- if active_tab == 'periodic_overview_en' %}  active{%- endif -%}"
-        id="periodic_overview_en_tab"
-      >
-        <h4>
-          {{- 'users_list.bulk.periodic_overview_en.title'|trans -}}
-        </h4>
-        {%- include 'users/list/users_list_bulk_periodic_overview_en_form.html.twig' -%}
       </div>
       {%- endif -%}
 

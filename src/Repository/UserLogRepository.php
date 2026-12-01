@@ -99,8 +99,8 @@ class UserLogRepository
       $diff = array_diff_assoc($new_data, $old_data_ref);
       $rows[] = [
         'user_id' => (int) $user_id,
-        'old_data'  => array_intersect_key($old_data_ref, $diff),
-        'new_data'  => array_intersect_key($new_data, $diff),
+        'old_data'  => (object) array_intersect_key($old_data_ref, $diff),
+        'new_data'  => (object) array_intersect_key($new_data, $diff),
       ];
     }
 
@@ -132,12 +132,12 @@ class UserLogRepository
     $sql = 'insert into ' . $schema->str() . '.users_logs
       (user_id, old_data, new_data, action, route,
         comment, created_by, bulk_id, meta_data)
-      select i->>\'user_id\'::int,
-        i->\'old_data\',
-        i->\'new_data\',
+      select (i->>\'user_id\')::int,
+        (i->\'old_data\')::jsonb,
+        (i->\'new_data\')::jsonb,
         :action, :route, :comment,
         :created_by, :bulk_id, :meta_data
-      from jsonb_array_elements(:rows)
+      from jsonb_array_elements(:rows::jsonb)
       as i';
     $affected_rows = (int) $this->db->executeStatement(
       $sql, $params, $types

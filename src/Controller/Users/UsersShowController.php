@@ -269,18 +269,6 @@ class UsersShowController extends AbstractController
       ];
     }
 
-    if ($_is_self)
-    {
-      $guest_fallback = [
-        'route' =>  'users_show',
-        'params'  => [
-          'schema'  => $pp->schema(),
-          'role_short'  => 'g',
-          'id' => $su->id(),
-        ]  
-      ];
-    }
-
     return $this->render('users/users_show.html.twig', [
       'user'      => $user,
       'id'        => $id,
@@ -306,7 +294,6 @@ class UsersShowController extends AbstractController
       'mail_form'             => $mail_form,
       'intersystem_missing'   => $intersystem_missing,
       'intersystem_id'        => $intersystem_id,
-      'guest_fallback'        => $guest_fallback ?? null,
     ]);
   }
 }

@@ -10,12 +10,14 @@
 {%- endblock btn_top_add -%}
 
 {%- block btn_view -%}
-<div class="btn-group ml-5p" role="group">
-  <a href="{{- path('news', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == news_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
-    <twig:ux:icon name="lucide:list"/>
-  </a>
-  <a href="{{- path('news', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == news_view %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
-    <twig:ux:icon name="lucide:rows-2"/>
-  </a>
-</div>
+{%- if config_bool('news.view.list.enabled') -%}
+  <div class="btn-group ml-5p" role="group">
+    <a href="{{- path('news', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == news_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
+      <twig:ux:icon name="lucide:list"/>
+    </a>
+    <a href="{{- path('news', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == news_view %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
+      <twig:ux:icon name="lucide:rows-2"/>
+    </a>
+  </div>
+{%- endif -%}
 {%- endblock btn_view -%}

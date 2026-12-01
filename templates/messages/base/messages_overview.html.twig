@@ -21,15 +21,16 @@
 {%- endblock btn_top_add -%}
 
 {%- block btn_view -%}
-{%- set r_self = is_self ? '_self' : '' -%}
-<div class="btn-group ml-5p" role="group">
-  <a href="{{- path('messages', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == messages_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
-    <twig:ux:icon name="lucide:list"/>
-  </a>
-  <a href="{{- path('messages', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == messages_view %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
-    <twig:ux:icon name="lucide:rows-2"/>
-  </a>
-</div>
+{%- if config_bool('messages.view.list.enabled') -%}
+  <div class="btn-group ml-5p" role="group">
+    <a href="{{- path('messages', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == messages_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
+      <twig:ux:icon name="lucide:list"/>
+    </a>
+    <a href="{{- path('messages', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == messages_view %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
+      <twig:ux:icon name="lucide:rows-2"/>
+    </a>
+  </div>
+{%- endif -%}
 {%- endblock btn_view -%}
 
 {%- block heading_title -%}

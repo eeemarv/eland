@@ -862,19 +862,6 @@ class MessagesListController extends AbstractController
             $blk .= '</div></div>';
         }
 
-        if ($_is_self)
-        {
-          $guest_fallback = [
-            'route' =>  'messages',
-            'params'  => [
-              'schema'  => $pp->schema(),
-              'role_short'  => 'g',
-              'uid' => $su->id(),
-              'view'  => 'list',
-            ]  
-          ];
-        }
-
         return $this->render('messages/messages_list.html.twig', [
             'data_list_raw'         => $out,
             'bulk_actions_raw'      => $blk ?? '',
@@ -888,7 +875,6 @@ class MessagesListController extends AbstractController
             'msgs_filter_collapse'  => $filter_collapse,
             'count_ary'             => $count_ary,
             'cat_count_ary'         => $cat_count_ary,
-            'guest_fallback'        => $guest_fallback ?? null,
         ]);
     }
 

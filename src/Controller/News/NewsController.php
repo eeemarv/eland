@@ -10,8 +10,8 @@ use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
@@ -35,13 +35,15 @@ class NewsController extends AbstractController
 
   public function __invoke(
     string $view,
-    SessionInterface $session,
+    Request $request,
     NewsRepository $news_repository,
     ConfigService $config_service,
     ItemAccessService $item_access_service,
     PageParamsService $pp,
   ):Response
   {
+    $session = $request->getSession();
+
     $session->set(
       name: $pp->schema() . ':' . $pp->role_short() . ':news_view',
       value: $view,
@@ -66,7 +68,7 @@ class NewsController extends AbstractController
       schema: $pp->schema_o(),
     );
 
-    return $this->render('news/news_extended.html.twig', [
+    return $this->render('news/news_' . $view . '.html.twig', [
       'news_items'    => $news_items,
       'show_access'   => $show_access,
     ]);
