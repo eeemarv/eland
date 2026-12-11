@@ -2,7 +2,6 @@
 
 namespace App\Email\UserBulk\Message;
 
-use App\Cnst\BulkCnst;
 use App\Email\EmailDispatchMessage;
 use App\Repository\UserRepository;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -49,12 +48,10 @@ final class EmailUserBulkMessageHandler
         continue;
       }
 
-      $embedded_context = [];
-
-      foreach (BulkCnst::USER_TPL_VARS as $tpl_key => $u_key)
-      {
-        $embedded_context[$tpl_key] = $user[$u_key];
-      }
+      $embedded_context = [
+        'name'  => $user['name'],
+        'code'  => $user['code'] ?? '***',
+      ];
 
       $to = $this->user_repository->get_email_addresses(
         user_id: $user_id,

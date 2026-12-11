@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsInvitationsConfigCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsInvitationsConfigType;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
@@ -11,13 +12,12 @@ use App\Service\ConfigService;
 use App\Service\FeaturesService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsInvitationsConfigController extends AbstractController
+class TransactionsInvitationsConfigController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -86,19 +86,15 @@ class TransactionsInvitationsConfigController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_invitations_config.flash.change',
-          ]);
+        $this->add_flash_success(
+          key: 'transactions_invitations_config_success',
+        );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]);
+        $this->add_flash_warning(
+          key: 'transactions_invitations_config_warning',
+        );
       }
 
       return $this->redirectToRoute(

@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigExtUrlCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigExtUrlType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigExtUrlController extends AbstractController
+class ConfigExtUrlController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -55,24 +55,21 @@ class ConfigExtUrlController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_ext_url.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_ext_url_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_ext_url_warning',
         );
       }
 
-      return $this->redirectToRoute('config_ext_url', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'config_ext_url', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('config/config_ext_url.html.twig', [

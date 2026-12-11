@@ -2,6 +2,7 @@
 
 namespace App\EventListener;
 
+use App\DTO\Schema;
 use App\Repository\EmailSentRepository;
 use App\Service\SystemsService;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -83,7 +84,7 @@ class EmailVerifyListener
     $this->email_sent_repository->register_on_email_token(
       email_token: $email_token,
       path_info: $request->getPathInfo(),
-      schema: $schema,
+      schema: new Schema($schema),
     );
 
     $request->query->remove('et');

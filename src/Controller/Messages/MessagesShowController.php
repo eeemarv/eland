@@ -2,12 +2,12 @@
 
 namespace App\Controller\Messages;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Doctrine\DBAL\Connection as Db;
 use App\Cnst\MessageTypeCnst;
+use App\Controller\BaseController;
 use App\Controller\Contacts\ContactsUserShowInlineController;
 use App\Controller\Users\UsersShowController;
 use App\Email\MessagePrivate\Copy\EmailMessagePrivateCopyMessage;
@@ -35,7 +35,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class MessagesShowController extends AbstractController
+class MessagesShowController extends BaseController
 {
     #[SchemaRoute(
         access_level: AccessLevel::Guest,
@@ -188,12 +188,17 @@ class MessagesShowController extends AbstractController
                     $bus->dispatch($m_copy);
                 }
 
-                $this->addFlash('success', 'Mail verzonden.');
+                $this->add_flash_success(
+                  key: 'email_sent',
+                );
 
-                return $this->redirectToRoute('messages_show', [
+                return $this->redirectToRoute(
+                  route: 'messages_show', 
+                  parameters: [
                     ...$pp->ary(),
                     'id' => $id,
-                ]);
+                  ],
+                );
             }
 
             foreach ($errors as $error)

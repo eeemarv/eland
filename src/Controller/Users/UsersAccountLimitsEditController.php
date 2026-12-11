@@ -3,6 +3,7 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAccountLimitsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAccountLimitsType;
 use App\Repository\AccountRepository;
 use App\Repository\UserLogRepository;
@@ -11,7 +12,6 @@ use App\Routing\AccessLevel;
 use App\Routing\AccountsSubModule;
 use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -19,7 +19,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersAccountLimitsEditController extends AbstractController
+class UsersAccountLimitsEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -107,7 +107,7 @@ class UsersAccountLimitsEditController extends AbstractController
 
     $command->min_limit = $min_limit;
     $command->max_limit = $max_limit;
-    $old_data = (array) $command;
+    $org_command = clone $command;
 
     $form = $this->createForm(
       type: UsersAccountLimitsType::class,
@@ -126,8 +126,14 @@ class UsersAccountLimitsEditController extends AbstractController
 
       $changed = false;
 
-      if ($command->min_limit !== $min_limit
-      )
+      if ($command->min_limit === $min_limit)
+      {
+        $this->add_flash_warning(
+          key: 'users_account_limits_edit_min_warning',
+          name: $user['code'],
+        );
+      }
+      else
       {
         $account_repository->set_min_limit(
           account_id: $id,
@@ -148,23 +154,26 @@ class UsersAccountLimitsEditController extends AbstractController
           $min_limit_action = 'add';
         }
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_limits_edit.flash.success.min',
-            'params'  => [
-              'action'  => $min_limit_action,
-              'currency'  => $currency,
-              'code'  => $user['code'],
-              'old_min_limit' => $min_limit,
-              'new_min_limit' => $command->min_limit,
-            ],
-          ]
+        $this->add_flash_success(
+          key: 'users_account_limits_edit_min_success',
+          old_value: $min_limit,
+          new_value: $command->min_limit,
+          mode: $min_limit_action,
+          name: $user['code'],
+          params: [
+            'currency'  => $currency,
+          ],
         );
       }
 
-      if ($command->max_limit !== $max_limit
-      )
+      if ($command->max_limit === $max_limit)
+      {
+        $this->add_flash_warning(
+          key: 'users_account_limits_edit_max_warning',
+          name: $user['code'],
+        );
+      }
+      else
       {
         $account_repository->set_max_limit(
           account_id: $id,
@@ -185,18 +194,15 @@ class UsersAccountLimitsEditController extends AbstractController
           $max_limit_action = 'add';
         }
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_limits_edit.flash.success.max',
-            'params'  => [
-              'action'  => $max_limit_action,
-              'currency'  => $currency,
-              'code'  => $user['code'],
-              'old_max_limit' => $max_limit,
-              'new_max_limit' => $command->max_limit,
-            ],
-          ]
+        $this->add_flash_success(
+          key: 'users_account_limits_edit_max_success',
+          old_value: $max_limit,
+          new_value: $command->max_limit,
+          mode: $max_limit_action,
+          name: $user['code'],
+          params: [
+            'currency'  => $currency,
+          ],
         );
       }
 
@@ -204,21 +210,12 @@ class UsersAccountLimitsEditController extends AbstractController
       {
         $user_log_repository->insert(
           user_id: $id,
-          old_data: $old_data,
+          old_data: (array) $org_command,
           new_data: (array) $command,
           comment: $log_comment,
           created_by: $su->id() ?: null,
           route: $pp->route(),
           schema: $pp->schema_o(),
-        );
-      }
-      else
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
         );
       }
 

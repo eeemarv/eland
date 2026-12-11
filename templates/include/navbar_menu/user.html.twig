@@ -48,7 +48,7 @@
           <a href="{{- path('messages_self', {
             'schema': su_schema(),
             'role_short': b_role_short,
-            'view': messages_view,
+            'view': 'messages'|view_param,
           }) -}}">
             <twig:ux:icon name="lucide:newspaper"/>
             &nbsp;

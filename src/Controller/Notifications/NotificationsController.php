@@ -2,11 +2,11 @@
 
 namespace App\Controller\Notifications;
 
+use App\Controller\BaseController;
 use App\Repository\ChatRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -15,7 +15,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NotificationsController extends AbstractController
+class NotificationsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,

@@ -3,11 +3,11 @@
 namespace App\Controller\News;
 
 use App\Command\News\NewsSortCommand;
+use App\Controller\BaseController;
 use App\Form\Type\News\NewsSortType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsSortController extends AbstractController
+class NewsSortController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -60,24 +60,21 @@ class NewsSortController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'news_sort.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'news_sort_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'news_sort_warning',
         );
       }
 
-      return $this->redirectToRoute('news_sort', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'news_sort', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('news/news_sort.html.twig', [

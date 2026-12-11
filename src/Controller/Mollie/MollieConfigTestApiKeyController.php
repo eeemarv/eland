@@ -3,12 +3,12 @@
 namespace App\Controller\Mollie;
 
 use App\Command\Mollie\MollieConfigTestApiKeyCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Mollie\MollieConfigTestApiKeyType;
 use App\Repository\SecretRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MollieConfigTestApiKeyController extends AbstractController
+class MollieConfigTestApiKeyController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -70,23 +70,17 @@ class MollieConfigTestApiKeyController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'mollie_config_test_api_key.flash.success',
-            'params' => [
-              'operation_type' => $current ? 'update' : 'add',
-            ],
+        $this->add_flash_success(
+          key: 'mollie_config_test_api_key_success',
+          params: [
+            'operation_type' => $current ? 'update' : 'add',
           ],
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'mollie_config_test_api_key_warning',
         );
       }
 

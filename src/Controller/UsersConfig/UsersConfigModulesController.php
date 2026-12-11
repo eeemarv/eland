@@ -3,11 +3,11 @@
 namespace App\Controller\UsersConfig;
 
 use App\Command\UsersConfig\UsersConfigModulesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\UsersConfig\UsersConfigModulesType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersConfigModulesController extends AbstractController
+class UsersConfigModulesController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -59,24 +59,21 @@ class UsersConfigModulesController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_config_modules.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'users_config_modules_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'users_config_modules_warning',
         );
       }
 
-      return $this->redirectToRoute('users_config_modules', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'users_config', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('users_config/users_config_modules.html.twig', [

@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersFullNameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersFullNameType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -19,7 +19,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersFullNameEditController extends AbstractController
+class UsersFullNameEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -171,43 +171,42 @@ class UsersFullNameEditController extends AbstractController
 
         if ($changed_full_name) 
         {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'key' => 'users_full_name_edit.flash.success.full_name',
-              'params' => [
-                'self' => $_is_self ? 'yes' : 'no',
-                'user' => $user['name'],
-                'old_full_name' => $user['full_name'],
-                'new_full_name' => $full_name,
-              ]
-            ]
+          $this->add_flash_success(
+            key: 'users_full_name_edit_success',
+            is_self: $_is_self,
+            name: $user['name'],
+            old_value: $user['full_name'],
+            new_value: $full_name,
           );
         }
 
         if ($changed_access) 
         {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'key' => 'users_full_name_edit.flash.success.access',
-              'params' => [
-                'self' => $_is_self ? 'yes' : 'no',
-                'user' => $user['name'],
-                'old_access' => $user['full_name_access'],
-                'new_access' => $full_name_access,
-              ]
-            ]
+          $this->add_flash_success(
+            key: 'users_full_name_access_edit_success',
+            is_self: $_is_self,
+            name: $user['name'],
+            old_value: $user['full_name_access'],
+            new_value: $full_name_access,
           );
         }
       } 
-      else 
+
+      if (!$changed_full_name) 
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_full_name_edit_warning',
+          is_self: $_is_self,
+          name: $user['name'],
+        );
+      }
+
+      if (!$changed_access) 
+      {
+        $this->add_flash_warning(
+          key: 'users_full_name_access_edit_warning',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       }
 

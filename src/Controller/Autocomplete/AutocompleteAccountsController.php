@@ -2,9 +2,9 @@
 
 namespace App\Controller\Autocomplete;
 
+use App\Controller\BaseController;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
-use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
 use App\Service\ConfigService;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AsController]
-class AutocompleteAccountsController extends AbstractController
+class AutocompleteAccountsController extends BaseController
 {
   use EtagJsonResponseTrait;
 

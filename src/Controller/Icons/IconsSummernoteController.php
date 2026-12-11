@@ -2,7 +2,7 @@
 
 namespace App\Controller\Icons;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\Cache;
@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
 #[Cache(public: true, maxage: 31536000, mustRevalidate: true)]
-class IconsSummernoteController extends AbstractController
+class IconsSummernoteController extends BaseController
 {
   #[Route(
     path: '/icons/summernote.js',

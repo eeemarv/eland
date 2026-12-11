@@ -3,6 +3,7 @@
 namespace App\Controller\News;
 
 use App\Command\News\NewsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\News\NewsDelType;
 use App\Repository\NewsRepository;
 use App\Routing\AccessLevel;
@@ -10,13 +11,12 @@ use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
 use App\Service\VarRouteService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsDelController extends AbstractController
+class NewsDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -76,7 +76,10 @@ class NewsDelController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Nieuwsbericht "' . $news_item['subject'] . '" verwijderd.');
+      $this->add_flash_success(
+        key: 'news_del_success',
+        name: $command->subject, 
+      );
 
       return $this->redirectToRoute($vr->get('news'), $pp->ary());
     }

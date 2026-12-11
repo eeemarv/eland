@@ -18,16 +18,34 @@ framework:
         allow_relative_links: false
         force_https_urls: true
         allowed_link_schemes:
-          - 'https'
+          - https
         drop_elements:
           - img
           - figure
-      no_img_email_sanitizer:
+      email_sanitizer:
         allow_safe_elements: true
         allow_relative_links: false
         force_https_urls: true
         allowed_link_schemes:
-          - 'https'
+          - https
         drop_elements:
           - img
           - figure
+          - script
+          - iframe
+          - style
+          - object
+        allow_elements:
+          - p
+          - br
+          - strong
+          - em
+          - ul
+          - ol
+          - li
+          - h2
+          - h3
+          - a
+        allow_attributes:
+          class: '*'
+          href: ['a']

@@ -2,10 +2,10 @@
 
 namespace App\Controller\Contacts;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Command\Contacts\ContactsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Contacts\ContactsType;
 use App\Queue\GeocodeQueue;
 use App\Repository\ContactRepository;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactsAddController extends AbstractController
+class ContactsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -93,11 +93,11 @@ class ContactsAddController extends AbstractController
 
       $contact_repository->insert(
         value: $value,
-        comments: $command->comments,
+        comments: $command->comments ?? null,
         contact_type_id: $command->contact_type_id,
         access: $command->access,
         user_id: $user_id,
-        created_by: $su->is_master() ? null : $su->id(),
+        created_by: $su->id() ?: null,
         schema: $pp->schema_o(),
       );
 
@@ -131,9 +131,11 @@ class ContactsAddController extends AbstractController
           $warning .= 'of kunnen inloggen met ';
           $warning .= 'E-mail adres.';
 
+          $warning_2 = '';
+
           if ($mail_count == 1)
           {
-            $warning_2 = 'Waarschuwing: E-mail adres ' . $value;
+            $warning_2 .= 'Waarschuwing: E-mail adres ' . $value;
             $warning_2 .= ' bestaat al onder de actieve gebruikers.';
           }
           else if ($mail_count > 1)
@@ -147,17 +149,26 @@ class ContactsAddController extends AbstractController
         }
       }
 
-      $this->addFlash('success', 'Contact opgeslagen.');
+      $this->add_flash_success(
+        key: 'contacts_add_success',
+        name: $value,
+      );
 
       if ($redirect_contacts)
       {
-        return $this->redirectToRoute('contacts', $pp->ary());
+        return $this->redirectToRoute(
+          route: 'contacts', 
+          parameters: $pp->ary(),
+        );
       }
 
-      return $this->redirectToRoute('users_show', [
-        ...$pp->ary(),
-        'id' => $user_id,
-      ]);
+      return $this->redirectToRoute(
+        route: 'users_show', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $user_id,
+        ],
+      );
     }
 
     return $this->render('contacts/contacts_add.html.twig', [

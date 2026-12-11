@@ -2,6 +2,7 @@
 
 namespace App\Controller\ContactForm;
 
+use App\Controller\BaseController;
 use App\Email\ContactForm\Admin\EmailContactFormAdminMessage;
 use App\Email\ContactForm\Confirm\EmailContactFormConfirmMessage;
 use App\Email\ContactForm\Success\EmailContactFormSuccessMessage;
@@ -9,7 +10,6 @@ use App\Repository\EmailSentRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -18,7 +18,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class ContactFormConfirmController extends AbstractController
+class ContactFormConfirmController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigAdminCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigAdminType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigAdminController extends AbstractController
+class ConfigAdminController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -55,21 +55,20 @@ class ConfigAdminController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_admin.flash.change',
-          ]);
+        $this->add_flash_success(
+          key: 'config_admin_success',
+        );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]);
+        $this->add_flash_warning(
+          key: 'config_admin_success',
+        );
       }
-      return $this->redirectToRoute('config_admin', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'config_admin', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('config/config_admin.html.twig', [

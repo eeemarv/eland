@@ -2,8 +2,8 @@
 
 namespace App\Controller\Contacts;
 
+use App\Controller\BaseController;
 use App\Render\AccountRender;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Render\LinkRender;
 use App\Repository\ContactRepository;
@@ -14,7 +14,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactsUserShowInlineController extends AbstractController
+class ContactsUserShowInlineController extends BaseController
 {
     public function __invoke(
         int $uid,

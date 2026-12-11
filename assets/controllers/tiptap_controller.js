@@ -9,9 +9,25 @@ export default class extends Controller {
 
   connect() {
     // Parse the stringified JSON from the hidden input back into an object
+    /*
     const initialContent = this.inputTarget.value
       ? JSON.parse(this.inputTarget.value)
       : {};
+    */
+
+    this.textareaTarget.style.display = 'none';
+
+    const rawValue = this.textareaTarget.value;
+    let initialContent = '';
+
+    //  JSON or HTML
+    if (rawValue) {
+        try {
+            initialContent = JSON.parse(rawValue); // Succes? Dan is het nieuwe JSON data
+        } catch (e) {
+            initialContent = rawValue; // Fout? Dan is het oude HTML code
+        }
+    }
 
     // Initialize the editor
     this.editor = new Editor({
@@ -136,7 +152,7 @@ export default class extends Controller {
     }
   }
 
-  // 3. Pas de link toe op de Tiptap editor
+  // 3. Insert link in the Tiptap editor
   applyLink(event) {
     event.preventDefault();
     const url = this.inputUrlTarget.value;
@@ -144,16 +160,16 @@ export default class extends Controller {
     const openInNewWindow = this.inputBlankTarget.checked;
 
     if (!url) {
-      // Als de URL leeg is, verwijder dan de link
+      // If URL is empty, remove link
       this.editor.chain().focus().extendMarkRange('link').unsetLink().run();
     } else {
-      // Voeg de link toe met optioneel target="_blank"
+      // add link with optional target="_blank"
       const attrs = openInNewWindow ? { href: url, target: '_blank' } : { href: url };
 
       this.editor.chain().focus().extendMarkRange('link').setLink(attrs).run();
 
-      // Optioneel: Als de gebruiker de tekst heeft aangepast in de modal, update de tekst in de editor
-      // Let op: Dit vereist complexere Tiptap node manipulatie, basisfunctie focust op het linken van de selectie.
+      // Optional: If user changes text in the modal, update the text in the editor
+      // Attention: This requires more complex Tiptap node manipulation, basic function focusses on linking of the  selection
     }
 
     this.closeModal();
@@ -169,8 +185,8 @@ export default class extends Controller {
   }
 
   getSelectionText() {
-      const { from, to } = this.editor.state.selection;
-      return this.editor.state.doc.textBetween(from, to, ' ');
+    const { from, to } = this.editor.state.selection;
+    return this.editor.state.doc.textBetween(from, to, ' ');
   }
 
   /**

@@ -144,6 +144,8 @@ account_code:
     Een koppelteken moet tussen andere tekens
     staan
 
-users_name_edit:
+users:
   name_not_unique: >-
     Deze gebruikersnaam bestaat reeds in het systeem
+  email_not_unique: >-
+    Dit email adres bestaat reeds in het systeem

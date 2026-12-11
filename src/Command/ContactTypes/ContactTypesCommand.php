@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Sequentially;
 
-#[UniqueContactType(['properties' => ['name', 'abbrev']], groups: ['add', 'edit'])]
+#[UniqueContactType(groups: ['add', 'edit'])]
 class ContactTypesCommand implements CommandInterface
 {
   public mixed $id;

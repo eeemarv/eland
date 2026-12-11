@@ -8,7 +8,6 @@ use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use App\Service\PageParamsService;
-use UnexpectedValueException;
 
 class UniqueContactTypeValidator extends ConstraintValidator
 {
@@ -34,44 +33,33 @@ class UniqueContactTypeValidator extends ConstraintValidator
       throw new UnexpectedTypeException($command, ContactTypesCommand::class);
     }
 
-    if (!isset($constraint->properties) || !$constraint->properties)
-    {
-      throw new UnexpectedValueException('properties for the ' . UniqueContactType::class . '  needs to be set');
-    }
-
-    if (!is_array($constraint->properties))
-    {
-      throw new UnexpectedTypeException($constraint->properties, 'array');
-    }
-
     $id = $command->id;
-    $properties = $constraint->properties;
+    $l_abbrev = strtolower($command->abbrev);
+    $l_name = strtolower($command->name);
 
     $contact_types = $this->contact_repository->get_all_contact_types(
       schema: $this->pp->schema_o(),
     );
 
-    foreach ($properties as $prop)
+    foreach ($contact_types as $row)
     {
-      if (!isset($command->$prop))
+      $c_abbrev = strtolower(trim($row['abbrev']));
+      $c_name = strtolower(trim($row['name']));
+
+      if ($c_abbrev === $l_abbrev
+        && (!isset($id) || $id !== $row['id']))
       {
-        continue;
+        $this->context->buildViolation('contact_types.not_unique')
+          ->atPath('abbrev')
+          ->addViolation();
       }
 
-      $value_lowercase = strtolower($command->$prop);
-
-      foreach ($contact_types as $row)
+      if ($c_name === $l_name
+        && (!isset($id) || $id !== $row['id']))
       {
-        $compare_abbrev = strtolower($row['abbrev']);
-        $compare_name = strtolower($row['name']);
-
-        if (in_array($value_lowercase, [$compare_name, $compare_abbrev])
-          && (!isset($id) || $id !== $row['id']))
-        {
-          $this->context->buildViolation('contact_types.not_unique')
-            ->atPath($prop)
-            ->addViolation();
-        }
+        $this->context->buildViolation('contact_types.not_unique')
+          ->atPath('name')
+          ->addViolation();
       }
     }
   }

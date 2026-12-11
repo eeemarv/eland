@@ -4,12 +4,12 @@ cleanup_cache: php bin/console process:cleanup_cache
 cleanup: php bin/console process:cleanup
 geocode: php bin/console process:geocode
 mail: php bin/console process:mail
-worker: php bin/console process:worker
+worker2: php bin/console process:worker
 
 # new approach: manage background processes with messenger and scheduler
-schedule: php bin/console messenger:consume schedule_default -vv --time-limit=3600 --memory-limit=128M
-worker2: php bin/console messenger:consume log mail_dispatch mail_hi mail_lo async -vv --time-limit=3611 --memory-limit=128M
-images: php bin/console messenger:consume images geo -vv --time-limit=3622 --memory-limit=128M
+schedule: env WORKER_ID=schedule php bin/console messenger:consume schedule_default -vv --time-limit=3600 --memory-limit=128M
+worker: env WORKER_ID=worker php bin/console messenger:consume log mail_dispatch mail_hi mail_lo async -vv --time-limit=3611 --memory-limit=128M
+images: env WORKER_ID=images php bin/console messenger:consume images geo -vv --time-limit=3622 --memory-limit=128M
 # release is a special command that runs before the deploy
 # it is used to clear caches and calculate asset hashes
 # https://dokku.com/docs/advanced-usage/deployment-tasks/#procfile-release-command

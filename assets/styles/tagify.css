@@ -11,3 +11,7 @@
   margin: 0 !important;
   padding: 0 4px !important;
 }
+
+.tagify {
+  border: 1px solid #888;
+}

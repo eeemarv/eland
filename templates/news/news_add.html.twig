@@ -5,7 +5,7 @@
 {%- endblock heading_title -%}
 
 {%- set cancel_route = 'news' -%}
-{%- set cancel_route_params = {'view': news_view} -%}
+{%- set cancel_route_params = {'view': 'news'|view_param} -%}
 
 {%- block form_submit_btn -%}
   {%- include 'form/submit_add_btn.html.twig' -%}

@@ -2,15 +2,15 @@
 
 namespace App\Controller\SupportForm;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class SupportFormSentController extends AbstractController
+class SupportFormSentController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,

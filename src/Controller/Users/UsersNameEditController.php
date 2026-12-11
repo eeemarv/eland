@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersNameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersNameType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -19,7 +19,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersNameEditController extends AbstractController
+class UsersNameEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -95,14 +95,16 @@ class UsersNameEditController extends AbstractController
       );
     }
 
-    $form_options = [];
+    $form_options = [
+      'ignore_name' => $user['name'],
+    ];
     $command = new UsersNameCommand();
 
     $is_intersystem = isset($user['remote_schema']) || isset($user['remote_email']);
 
     $command->id = $id;
     $command->name = $user['name'];
-    $old_data = (array) $command;
+    $org_command = clone $command;
 
     if ($pp->is_admin()) 
     {
@@ -126,11 +128,9 @@ class UsersNameEditController extends AbstractController
 
       if ($command->name === $user['name']) 
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_name_edit_warning',
+          is_self: $_is_self,
         );
       } 
       else 
@@ -148,7 +148,7 @@ class UsersNameEditController extends AbstractController
 
         $user_log_repository->insert(
           user_id: $id,
-          old_data: $old_data,
+          old_data: (array) $org_command,
           new_data: (array) $command,
           comment: $log_comment,
           created_by: $su->id() ?: null,
@@ -156,16 +156,11 @@ class UsersNameEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_name_edit.flash.success',
-            'params' => [
-              'self' => $_is_self ? 'yes' : 'no',
-              'old_name' => $user['name'],
-              'new_name' => $command->name,
-            ]
-          ],
+        $this->add_flash_success(
+          key: 'users_name_edit_success',
+          old_value: $org_command->name,
+          new_value: $command->name,
+          is_self: $_is_self,
         );
       }
 

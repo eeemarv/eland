@@ -2,7 +2,7 @@
 
 namespace App\Controller\Messages;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Render\AccountRender;
@@ -19,11 +19,12 @@ use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\VarRouteService;
+use App\Service\ViewService;
 use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesDelController extends AbstractController
+class MessagesDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -48,6 +49,7 @@ class MessagesDelController extends AbstractController
     DateFormatService $date_format_service,
     PageParamsService $pp,
     SessionUserService $su,
+    ViewService $view_service,
     VarRouteService $vr,
   ):Response
   {
@@ -95,7 +97,13 @@ class MessagesDelController extends AbstractController
       {
         $this->addFlash('success', ucfirst($message['label']['offer_want_this']) . ' is verwijderd.');
 
-        return $this->redirectToRoute($vr->get('messages'), $pp->ary());
+        return $this->redirectToRoute(
+          route: 'messages', 
+          parameters: [
+            ...$pp->ary(),
+            'view'  => $view_service->get('messages'),
+          ],
+        );
       }
 
       $this->addFlash('error', ucfirst($message['label']['offer_want_this']) . ' is niet verwijderd.');

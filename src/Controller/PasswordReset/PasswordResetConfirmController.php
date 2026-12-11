@@ -4,6 +4,7 @@ namespace App\Controller\PasswordReset;
 
 use App\Cnst\PagesCnst;
 use App\Command\PasswordReset\PasswordResetConfirmCommand;
+use App\Controller\BaseController;
 use App\Email\PasswordReset\Confirm\EmailPasswordResetConfirmMessage;
 use App\Form\Type\PasswordReset\PasswordResetConfirmType;
 use App\Repository\EmailSentRepository;
@@ -15,7 +16,6 @@ use App\Security\User;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\UserCacheService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -23,7 +23,7 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class PasswordResetConfirmController extends AbstractController
+class PasswordResetConfirmController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
@@ -93,10 +93,13 @@ class PasswordResetConfirmController extends AbstractController
 
       if (!$success)
       {
-        return $this->redirectToRoute('password_reset_confirm_unvalid', [
-          ...$pp->ary(),
-          'confirm_token' => $confirm_token,
-        ]);
+        return $this->redirectToRoute(
+          route: 'password_reset_confirm_unvalid', 
+          parameters: [
+            ...$pp->ary(),
+            'confirm_token' => $confirm_token,
+          ],
+        );
       }
     }
 

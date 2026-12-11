@@ -2,6 +2,7 @@
 
 namespace App\Controller\Users;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
@@ -9,7 +10,6 @@ use App\Service\ImageUploadService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\UserCacheService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersImageUploadController extends AbstractController
+class UsersImageUploadController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

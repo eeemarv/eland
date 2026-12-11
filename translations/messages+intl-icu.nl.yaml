@@ -102,28 +102,6 @@ cols:
   submit_btn: Pas Weergave Kolommen Aan
   reset_btn: Reset Kolommen
 
-date_format:
-  technical:
-    day: '%Y-%m-%d'
-    min: '%Y-%m-%d %H:%M'
-    sec: '%Y-%m-%d %H:%M:%S'
-  numerical:
-    day: '%d-%m-%Y'
-    min: '%d-%m-%Y %H:%M'
-    sec: '%d-%m-%Y %H:%M:%S'
-  month_abbrev:
-    day: '%e %b %Y'
-    min: '%e %b %Y, %H:%M'
-    sec: '%e %b %Y, %H:%M:%S'
-  month_full:
-    day: '%e %B %Y'
-    min: '%e %B %Y, %H:%M'
-    sec: '%e %B %Y, %H:%M:%S'
-  weekday_included:
-    day: '%a %e %b %Y'
-    min: '%a %e %b %Y, %H:%M'
-    sec: '%a %e %b %Y, %H:%M:%S'
-
 datepicker:
   placeholder:
     e: d
@@ -158,6 +136,8 @@ editor:
 email:
   send_notifications: Verstuur notificatie emails
   send_copy_overview: Verstuur een overzicht per email naar mezelf
+  vars: >-
+    Variabelen om de email te personaliseren
 
 error_fileupload:
   file_type: >-
@@ -723,13 +703,6 @@ config_admin:
     label: >-
       Na login direct in admin rol (i.p.v gebruikers rol)
 
-config_date_format:
-  title: Datum en tijd
-  date_format:
-    label: Weergave datum en tijd
-  flash:
-    change: Datum- en tijdweergave aangepast
-
 config_ext_url:
   title: Externe URL
   url:
@@ -739,8 +712,6 @@ config_ext_url:
       linken naar deze url. Wanneer niet
       ingevuld, wordt er gelinkt naar de
       homepagina van deze installatie.
-  flash:
-    change: Externe URL aangepast
 
 config_landing_page:
   help: >-
@@ -753,8 +724,6 @@ config_landing_page:
   title: Landingspagina
   landing_page:
     label: Standaard landingspagina
-  flash:
-    change: Landingspagina aangepast
 
 config_logo:
   title: Logo
@@ -771,21 +740,15 @@ config_logo:
   error:
     type: Bestandstype is niet toegelaten.
     size: Het bestand is te groot.
-  flash:
-    change: Nieuw logo opgeladen
 
 config_logo_del:
   title: Logo verwijderen?
-  flash:
-    change: Het logo is verwijderd
 
 config_maintenance:
   title: Onderhoud
   maintenance_en:
     label: >-
       Onderhoudsmodus: alleen admins kunnen inloggen.
-  flash:
-    change: Onderhouds modus aangepast
 
 config_modules:
   title: Modules
@@ -810,8 +773,6 @@ config_modules:
     label: Contact Formulier
   register_form_enabled:
     label: Inschrijving Formulier
-  flash:
-    change: Modules aangepast
 
 config_mail:
   title: E-mail
@@ -825,8 +786,6 @@ config_mail:
       in onderwerp van alle E-mail-berichten\
   background:
     label: Achtergrondkleur voor e-mails
-  flash:
-    change: E-mail instellingen aangepast
 
 config_mail_addr:
   title: E-mail adressen
@@ -844,8 +803,6 @@ config_mail_addr:
       Krjgt E-mail berichten
       van het Help- en Contactformulier.
   btn_add: E-mail adres toevoegen
-  flash:
-    change: E-mail adressen aangepast
 
 config_name:
   title: Naam
@@ -853,9 +810,8 @@ config_name:
     label: Naam van het Systeem
   home_header_enabled:
     label: >
-      Toon standaard hoofdingpaneel met systeemnaam op de home pagina.
-  flash:
-    change: Naam systeem of hoofding paneel aangepast
+      Toon standaard hoofdingpaneel met 
+      systeemnaam op de home pagina.
 
 config_notifications:
   title: Meldingen
@@ -911,11 +867,6 @@ config_notifications:
       label: >- 
         Dag van de Maand waarop de Maandelijkse
         Samenvatting wordt verzonden 
-
-    
-  flash:
-    change: >-
-      Configuratie van de meldingen aangepast
 
 contact_form:
   title: Contact
@@ -2631,7 +2582,7 @@ users_list:
       Bulk acties met geselecteerde gebruikers
     email:
       title: >-
-        E-Mail Verzenden Naar Geselecteerde Gebruikers
+        E-Mail Verzenden Naar Geselecteerde Gebruikers\
     field_nav: Veld Aanpassen
     full_name_access:
       menu: Zichtbaarheid Volledige Naam

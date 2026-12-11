@@ -6,6 +6,7 @@ framework:
       sync: sync://
       log:
         dsn: '%env(REDIS_URL)%/10'
+        sign: true
         options:
           stream: log
         retry_strategy:
@@ -14,18 +15,22 @@ framework:
           multiplier: 2
           max_delay: 10000          
       mail_lo:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: mail_lo
       mail_hi:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: mail_hi
       mail_dispatch:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: mail_dispatch
       async:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: async
@@ -35,10 +40,12 @@ framework:
           multiplier: 2
           max_delay: 10000
       images:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: images
       geo:
+        sign: true
         dsn: '%env(REDIS_URL)%/10'
         options:
           stream: geo

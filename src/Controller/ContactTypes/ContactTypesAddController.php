@@ -3,19 +3,19 @@
 namespace App\Controller\ContactTypes;
 
 use App\Command\ContactTypes\ContactTypesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\ContactTypes\ContactTypesType;
 use App\Repository\ContactRepository;
 use App\Routing\AccessLevel;
 use App\Routing\ContactsSubModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactTypesAddController extends AbstractController
+class ContactTypesAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -55,16 +55,15 @@ class ContactTypesAddController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'contact_types_add.flash.success',
-          'params'  => [
-            'name'  => $command->name,
-          ]
-        ] ,
+      $this->add_flash_success(
+        key: 'contact_types_add_success',
+        name: $command->name,
       );
-      return $this->redirectToRoute('contact_types', $pp->ary());
+  
+      return $this->redirectToRoute(
+        route: 'contact_types', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('contact_types/contact_types_add.html.twig', [

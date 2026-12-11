@@ -94,6 +94,11 @@ class EmailSentRepository
     $this->db->insert($sch_str . '.emails_sent',  $insert_ary, $type_ary);
     */
 
+    if (!isset($confirm_data))
+    {
+      $confirm_data = (object) [];
+    }
+
     $stmt = $this->db->prepare('insert into ' . $sch_str . '.emails_sent
       (email_token, to_addresses, cc_addresses, bcc_addresses,
       reply_to_addresses, from_address, template, subject,

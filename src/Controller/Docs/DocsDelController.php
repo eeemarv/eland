@@ -3,6 +3,7 @@
 namespace App\Controller\Docs;
 
 use App\Command\Docs\DocsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Docs\DocsDelType;
 use App\Repository\DocRepository;
 use App\Routing\AccessLevel;
@@ -10,14 +11,12 @@ use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
 use App\Service\S3Service;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class DocsDelController extends AbstractController
+class DocsDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -32,7 +31,6 @@ class DocsDelController extends AbstractController
     Request $request,
     int $id,
     DocRepository $doc_repository,
-    LoggerInterface $logger,
     S3Service $s3_service,
     PageParamsService $pp,
     string $env_s3_url,
@@ -80,9 +78,8 @@ class DocsDelController extends AbstractController
     if (
       $form->isSubmitted()
       && $form->isValid()
-    ) {
-      $alert_success_msg = [];
-
+    ) 
+    {
       $doc_repository->del(
         id: $id,
         schema: $pp->schema_o(),
@@ -91,36 +88,48 @@ class DocsDelController extends AbstractController
       $s3_service->del($doc['filename']);
 
       $name = $doc['name'] ?? $doc['original_filename'];
-      $alert_success_msg[] = 'Document "' . $name . '" is verwijderd.';
 
-      if (isset($doc['map_id'])) {
+      $this->add_flash_success(
+        key: 'docs_del_success',
+        name: $name,
+      );
+
+      if (isset($doc['map_id'])) 
+      {
         $map_doc_count = $doc_repository->get_count_for_map_id(
           map_id: $doc['map_id'],
           schema: $pp->schema_o(),
         );
 
-        if ($map_doc_count === 0) {
-          $alert_success_msg[] = 'Map "' . $doc_map['name'] . '" bevatte geen items meer en werd automatisch gewist.';
+        if ($map_doc_count === 0 && isset($doc_map)) 
+        {
           $doc_repository->del_map(
             map_id: $doc['map_id'],
             schema: $pp->schema_o(),
           );
           unset($doc['map_id']);
+
+          $this->add_flash_success(
+            key: 'docs_map_del_success',
+            name: $doc_map['name'],
+          );
         }
       }
 
-      foreach ($alert_success_msg as $success) {
-        $this->addFlash('success', $success);
-      }
-
       if (!isset($doc['map_id'])) {
-        return $this->redirectToRoute('docs', $pp->ary());
+        return $this->redirectToRoute(
+          route: 'docs', 
+          parameters: $pp->ary(),
+        );
       }
 
-      return $this->redirectToRoute('docs_map', [
-        ...$pp->ary(),
-        'id' => $doc['map_id'],
-      ]);
+      return $this->redirectToRoute(
+        route: 'docs_map', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $doc['map_id'],
+        ],
+      );
     }
 
     return $this->render('docs/docs_del.html.twig', [

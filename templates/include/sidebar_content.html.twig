@@ -35,7 +35,7 @@
       and item_visible('guest')
     -%}
     <li{%- if 'messages' == active_menu %} class="active"{%- endif -%}>
-      <a href="{{- path('messages', {}|pp(view: messages_view)) -}}">
+      <a href="{{- path('messages', {}|pp(view: 'messages'|view_param)) -}}">
         <twig:ux:icon name="lucide:newspaper"/>
         &nbsp;
         {{- 'messages.title'|trans({
@@ -48,7 +48,7 @@
 
     {%- if item_visible('guest') -%}
     <li{%- if 'users' == active_menu %} class="active"{%- endif -%}>
-      <a href="{{- path('users', {}|pp(view: users_view)) -}}">
+      <a href="{{- path('users', {}|pp(view: 'users'|view_param)) -}}">
         <twig:ux:icon name="lucide:users"/>
         &nbsp;
         {{- 'users.title'|trans -}}
@@ -74,7 +74,7 @@
       and item_visible('guest')
     -%}
     <li{%- if 'news' == active_menu %} class="active"{%- endif -%}>
-      <a href="{{- path('news', {}|pp(view: news_view)) -}}">
+      <a href="{{- path('news', {}|pp(view: 'news'|view_param)) -}}">
         <twig:ux:icon name="lucide:calendar-range"/>
         &nbsp;
         {{- ('news.title')|trans -}}

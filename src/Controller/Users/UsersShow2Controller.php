@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Cnst\StatusCnst;
 use App\Cnst\RoleCnst;
+use App\Controller\BaseController;
 use App\Controller\Contacts\ContactsUserShowInlineController;
 use App\Email\UserPrivate\Copy\EmailUserPrivateCopyMessage;
 use App\Email\UserPrivate\Message\EmailUserPrivateMessageMessage;
@@ -32,7 +33,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class UsersShow2Controller extends AbstractController
+class UsersShow2Controller extends BaseController
 {
 
 /*

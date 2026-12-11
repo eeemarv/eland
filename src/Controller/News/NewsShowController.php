@@ -2,6 +2,7 @@
 
 namespace App\Controller\News;
 
+use App\Controller\BaseController;
 use App\Repository\NewsRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -9,12 +10,11 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsShowController extends AbstractController
+class NewsShowController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,

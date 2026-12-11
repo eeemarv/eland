@@ -3,11 +3,11 @@
 namespace App\Controller\Messages;
 
 use App\Command\Messages\MessagesCleanupCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Messages\MessagesCleanupType;
 use App\Routing\AccessLevel;
 use App\Routing\MessagesSubModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesCleanupController extends AbstractController
+class MessagesCleanupController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -59,24 +59,21 @@ class MessagesCleanupController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'messages_cleanup.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'messages_cleanup_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'messages_cleanup_warning',
         );
       }
 
-      return $this->redirectToRoute('messages_cleanup', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'messages_cleanup', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('messages/messages_cleanup.html.twig', [

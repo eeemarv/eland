@@ -2,10 +2,10 @@
 
 namespace App\Controller\Images;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ImagesUpload2Controller extends AbstractController
+class ImagesUpload2Controller extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,

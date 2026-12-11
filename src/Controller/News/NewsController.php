@@ -2,6 +2,7 @@
 
 namespace App\Controller\News;
 
+use App\Controller\BaseController;
 use App\Repository\NewsRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -9,13 +10,13 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Service\ViewService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsController extends AbstractController
+class NewsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -40,14 +41,10 @@ class NewsController extends AbstractController
     ConfigService $config_service,
     ItemAccessService $item_access_service,
     PageParamsService $pp,
+    ViewService $view_service,
   ):Response
   {
-    $session = $request->getSession();
-
-    $session->set(
-      name: $pp->schema() . ':' . $pp->role_short() . ':news_view',
-      value: $view,
-    );
+    $view_service->set($view);
 
     $show_access = ($pp->is_user()
       && $config_service->get_intersystem_en(

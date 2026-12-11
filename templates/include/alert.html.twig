@@ -8,10 +8,27 @@
           </button>
 
           {%- for message in messages -%}
+            {%- if message.message is defined -%}
+              {%- if message.is_raw -%}
+                {{- message.message|trans|raw -}}
+              {%- else -%}
+                {{ message.message|trans -}}
+              {%- endif -%}
+            {%- else -%}
+              
+              {{- dump(message) -}}
+            {%- endif -%}
+            {%- if not loop.last -%}
+              <br>
+            {%- endif -%}
+          {%- endfor -%}
+
+
+          {#}
             {%- if message is iterable -%}
               {%- set params = message.params is defined ? message.params : [] -%}
               {%- if message.is_raw is defined and message.is_raw -%}
-                {{- message.key|trans(params)|raw -}}
+                {{- message.key|trans(params, 'flash')|raw -}}
               {%- elseif message.user is defined
                 and message.user.id is defined
                 and message.user.name is defined -%}
@@ -28,7 +45,7 @@
                   {{- message.user_info -}}
                 {%- endif -%}
               {%- else -%}
-                {{- message.key|trans(params) -}}
+                {{- message.key|trans(params, 'flash') -}}
               {%- endif -%}
             {%- else -%}
               {{- message|raw -}}
@@ -38,6 +55,7 @@
               <br>
             {%- endif -%}
           {%- endfor -%}
+          {#}
 
         </div>
       </div>

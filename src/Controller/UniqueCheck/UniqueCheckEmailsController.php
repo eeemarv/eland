@@ -1,0 +1,40 @@
+<?php declare(strict_types=1);
+
+namespace App\Controller\UniqueCheck;
+
+use App\Controller\BaseController;
+use App\Repository\UserRepository;
+use App\Routing\AccessLevel;
+use App\Routing\AppModule;
+use App\Routing\SchemaRoute;
+use App\Service\PageParamsService;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\AsController;
+
+#[AsController]
+class UniqueCheckEmailsController extends BaseController
+{
+  use EtagJsonResponseTrait;
+
+  #[SchemaRoute(
+    access_level: AccessLevel::Admin,
+    module: AppModule::Users,
+    path: '/unique-check/emails',
+    name: 'unique_check_emails',
+    methods: ['GET'],
+  )]
+
+  public function __invoke(
+    UserRepository $user_repository,
+    Request $request,
+    PageParamsService $pp,
+  ):Response
+  {
+    $emails = $user_repository->get_all_emails(
+      schema: $pp->schema_o(),
+    );
+
+    return $this->etagJsonResponse($request, $emails);
+  }
+}

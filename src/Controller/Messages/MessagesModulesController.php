@@ -3,11 +3,11 @@
 namespace App\Controller\Messages;
 
 use App\Command\Messages\MessagesModulesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Messages\MessagesModulesType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesModulesController extends AbstractController
+class MessagesModulesController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -61,24 +61,21 @@ class MessagesModulesController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'messages_modules.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'messages_modules_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'messages_modules_warning',
         );
       }
 
-      return $this->redirectToRoute('messages_modules', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'messages_modules', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('messages/messages_modules.html.twig', [

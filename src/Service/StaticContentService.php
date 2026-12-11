@@ -2,24 +2,196 @@
 
 namespace App\Service;
 
-use Doctrine\DBAL\Connection as Db;
-use Doctrine\DBAL\Types\Types;
-use Redis;
+use App\DTO\Schema;
+use App\Repository\StaticContentRepository;
+use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class StaticContentService
 {
-	const PREFIX = 's_content_';
-	const TTL = 518400; // 60 days
+	const PREFIX = 'static_content.';
+	const TTL = 86400; // 1 day
+	const BETA = 1;
 
-	protected $local_cache = [];
+	private $local_cache = [];
 
 	public function __construct(
-		protected Db $db,
-		protected Redis $redis
-	)
+    private readonly StaticContentRepository $static_content_repository,
+    private readonly TagAwareCacheInterface $cache,
+  )
 	{
 	}
 
+	public function clear_cache(null|Schema $schema):void
+	{
+		$this->local_cache = [];
+
+		if (isset($schema))
+		{
+			$this->cache->invalidateTags(['static_content.' . $schema->str()]);
+		}
+		else
+		{
+			$this->cache->invalidateTags(['static_content']);
+		}
+	}
+
+	private function get_cache_key(
+		string $lang,
+		null|string $role,
+		null|string $route,
+		null|int $page_id,
+		Schema $schema
+	):string
+	{
+		$key = $schema->str();
+		$key .= '.' . $lang;
+		$key .= isset($role) ? '.' . $role : '.all_roles';
+		$key .= isset($route) ? '.' . $route : '.all_routes';
+		$key .= isset($page_id) ? '.' . $page_id : '';
+		return $key;
+	}
+
+	public function set(
+		null|string $role,
+		null|string $route,
+		null|int $page_id,
+		string $block,
+		string $content,
+		int|null $edit_by,
+		Schema $schema
+	):void
+	{
+		$lang = 'nl';
+
+		/**
+		 * @depreciated empty string for $role and $route
+		 * (should be null)
+		 * */
+
+		if ($role === '')
+		{
+			$role = null;
+		}
+
+		if ($route === '')
+		{
+			$route = null;
+		}
+
+		/**
+		 * @depreciated _admin routes
+		 * */
+
+		if (isset($route) && substr($route, -6) === '_admin')
+		{
+			$route = substr($route, 0, strlen($route) - 6);
+		}
+
+		/** */
+
+		$current_content = $this->get(
+      role: $role, 
+      route: $route, 
+      page_id: $page_id, 
+      block: $block, 
+      schema: $schema,
+    );
+
+		if ($current_content === $content)
+		{
+			return;
+		}
+
+		$key = $this->get_cache_key(
+      lang: $lang, 
+      role: $role, 
+      route: $route, 
+      page_id: $page_id, 
+      schema: $schema,
+    );
+
+		$this->static_content_repository->set_content_block(
+      lang: $lang,
+      role: $role,
+      route: $route,
+      page_id: $page_id,
+      block: $block,
+      content: $content,
+      edit_by: $edit_by,
+      schema: $schema,
+		);
+
+		unset($this->local_cache[$key]);
+		$this->cache->delete(self::PREFIX . $key);
+
+		return;
+	}
+
+	public function get(
+		null|string $role,
+		null|string $route,
+		null|int $page_id,
+		string $block,
+		Schema $schema
+	):string
+	{
+		$lang = 'nl';
+
+		/**
+		 * @depreciated empty string for $role and $route
+		 * (should be null)
+		 * */
+
+		 if ($role === '')
+		 {
+			 $role = null;
+		 }
+
+		 if ($route === '')
+		 {
+			 $route = null;
+		 }
+
+		 /**
+		  * @depreciated _admin routes
+		  * */
+
+		if (isset($route) && substr($route, -6) === '_admin')
+		{
+			$route = substr($route, 0, strlen($route) - 6);
+		}
+
+		$key = $this->get_cache_key(
+      lang: $lang, 
+      role: $role, 
+      route: $route, 
+      page_id: $page_id, 
+      schema: $schema,
+    );
+
+		if (isset($this->local_cache[$key]))
+		{
+			return $this->local_cache[$key][$block] ?? '';
+		}
+
+		$this->local_cache[$key] = $this->cache->get(self::PREFIX . $key, function(ItemInterface $item) use ($schema, $key, $lang, $role, $route, $page_id){
+			$item->tag(['static_content', 'static_content.' . $schema->str()]);
+			$item->expiresAfter(self::TTL);
+			return $this->static_content_repository->get_content_block_ary(
+        lang: $lang, 
+        role: $role, 
+        route: $route, 
+        page_id: $page_id, 
+        schema: $schema,
+      );
+		}, self::BETA);
+
+		return $this->local_cache[$key][$block] ?? '';
+	}
+
+
+/*
 	public function clear_cache(string $schema):void
 	{
 		$this->local_cache = [];
@@ -200,4 +372,5 @@ class StaticContentService
 		$this->redis->hset($key, $field, $content);
 		return $content;
 	}
+*/
 }

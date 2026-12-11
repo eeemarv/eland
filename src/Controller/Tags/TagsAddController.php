@@ -2,10 +2,10 @@
 
 namespace App\Controller\Tags;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Command\Tags\TagsDefCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Tags\TagsDefType;
 use App\Repository\TagRepository;
 use App\Routing\AccessLevel;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TagsAddController extends AbstractController
+class TagsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -76,14 +76,11 @@ class TagsAddController extends AbstractController
         'tag' => $command,
       ]);
 
-      $this->addFlash(
-        type:'success',
-        message: [
-          'key' => 'tags.add.flash.success',
-          'params'  => [
-            'tag' => $tag,
-          ],
-          'is_raw' => true,
+      $this->add_flash_success(
+        key: 'tags_add_success',
+        is_raw: true,
+        params: [
+          'tag' => $tag,
         ],
       );
 

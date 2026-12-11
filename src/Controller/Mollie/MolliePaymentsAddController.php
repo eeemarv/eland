@@ -3,6 +3,7 @@
 namespace App\Controller\Mollie;
 
 use App\Command\Mollie\MolliePaymentsAddCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Filter\QTextSearchFilterType;
 use App\Form\Type\Mollie\MolliePaymentsAddType;
 use App\Render\LinkRender;
@@ -14,13 +15,12 @@ use App\Routing\UsersSubModule;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MolliePaymentsAddController extends AbstractController
+class MolliePaymentsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -119,34 +119,26 @@ class MolliePaymentsAddController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'mollie_payments_add.flash.success',
-            'params'  => [
-              'count' => count($user_amount_ary),
-              'description' => $description,
-            ],
+        $this->add_flash_success(
+          key: 'mollie_payments_add_success',
+          count: count($user_amount_ary),
+          params: [
+            'description' => $description,            
           ],
         );
+
         foreach ($user_amount_ary as $uid => $amount)
         {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $users[$uid],
-              'user_info' => strtr($amount, '.', ',') . ' EUR',
-            ],
+          $this->add_flash_success(
+            user: $users[$uid],
+            user_info: strtr($amount, '.', ',') . ' EUR',
           );
         }
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'mollie_payments_add_warning',
         );
       }
 

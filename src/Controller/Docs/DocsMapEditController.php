@@ -3,8 +3,8 @@
 namespace App\Controller\Docs;
 
 use App\Command\Docs\DocsMapCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Docs\DocsMapType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\DocRepository;
@@ -15,7 +15,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class DocsMapEditController extends AbstractController
+class DocsMapEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -50,8 +50,11 @@ class DocsMapEditController extends AbstractController
     $command->id = $id;
     $command->name = $doc_map['name'];
 
+    $org_command = clone $command;
+
     $form_options = [
       'validation_groups' => ['edit'],
+      'ignore_name' => $doc_map['name'],
     ];
 
     $form = $this->createForm(
@@ -64,18 +67,35 @@ class DocsMapEditController extends AbstractController
     if ($form->isSubmitted()
       && $form->isValid())
     {
-      $doc_repository->update_map_name(
-        name: $command->name,
-        map_id: $id,
-        schema: $pp->schema_o(),
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'docs_map_edit_warning',
+          name: $command->name,
+        );
+      }
+      else
+      {
+        $doc_repository->update_map_name(
+          name: $command->name,
+          map_id: $id,
+          schema: $pp->schema_o(),
+        );
+
+        $this->add_flash_success(
+          key: 'docs_map_edit_success',
+          new_value: $command->name,
+          old_value: $org_command->name,
+        );
+      }
+
+      return $this->redirectToRoute(
+        route: 'docs_map', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $id,
+        ],
       );
-
-      $this->addFlash('success', 'Map naam aangepast.');
-
-      return $this->redirectToRoute('docs_map', [
-        ...$pp->ary(),
-        'id' => $id,
-      ]);
     }
 
     return $this->render('docs/docs_map_edit.html.twig', [

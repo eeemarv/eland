@@ -2,6 +2,7 @@
 
 namespace App\Controller\Mollie;
 
+use App\Controller\BaseController;
 use App\Form\Type\Mollie\MollieCheckoutType;
 use App\Repository\MollieRepository;
 use App\Routing\AccessLevel;
@@ -11,7 +12,6 @@ use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use Mollie\Api\Http\Data\Money;
 use Mollie\Api\Http\Requests\CreatePaymentRequest;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Mollie\Api\MollieApiClient;
@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class MollieCheckoutController extends AbstractController
+class MollieCheckoutController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
@@ -77,11 +77,8 @@ class MollieCheckoutController extends AbstractController
       {
         if ($request->isMethod('GET'))
         {
-          $this->addFlash(
-            type: 'warning',
-            message: [
-              'key' => 'mollie_checkout.flash.test_modus',
-            ],
+          $this->add_flash_warning(
+            key: 'mollie_checkout_test_modus',
           );
         }
       }

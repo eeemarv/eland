@@ -3,13 +3,13 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsEditDescriptionCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsEditDescriptionType;
 use App\Repository\TransactionLogRepository;
 use App\Repository\TransactionRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class TransactionsEditDescriptionController extends AbstractController
+class TransactionsEditDescriptionController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -36,7 +36,6 @@ class TransactionsEditDescriptionController extends AbstractController
     TransactionLogRepository $transaction_log_repository,
     PageParamsService $pp,
     SessionUserService $su,
-    MessageBusInterface $bus,
   ): Response {
 
     $transaction = $transaction_repository->get_with_prev_next(
@@ -77,11 +76,8 @@ class TransactionsEditDescriptionController extends AbstractController
 
       if ($old_description === $new_description)
       {
-         $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'transactions_edit_description_warning',
         );
 
         return $this->redirectToRoute(
@@ -111,15 +107,10 @@ class TransactionsEditDescriptionController extends AbstractController
         old_data: ['description' => $old_description],
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'transactions_edit_description.flash.success',
-          'params' => [
-            'old_description' => $old_description,
-            'new_description' => $command->description,
-          ],
-        ],
+      $this->add_flash_success(
+        key: 'transactions_edit_description_success',
+        old_value: $old_description,
+        new_value: $command->description,
       );
 
       return $this->redirectToRoute(

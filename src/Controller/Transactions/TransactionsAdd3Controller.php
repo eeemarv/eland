@@ -5,6 +5,7 @@ namespace App\Controller\Transactions;
 use App\Cnst\BulkCnst;
 use App\Cnst\MessageTypeCnst;
 use App\Command\Transactions\TransactionsAddCommand;
+use App\Controller\BaseController;
 use App\DTO\Schema;
 use App\Form\Type\Transactions\TransactionsAddType;
 use App\Render\AccountRender;
@@ -26,7 +27,6 @@ use App\Service\TransactionService;
 use App\Service\TypeaheadService;
 use App\Service\UserCacheService;
 use Doctrine\DBAL\ArrayParameterType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
@@ -36,7 +36,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class TransactionsAdd3Controller extends AbstractController
+class TransactionsAdd3Controller extends BaseController
 {
 /*
   #[SchemaRoute(
@@ -175,14 +175,14 @@ class TransactionsAdd3Controller extends AbstractController
       $command = $form->getData();
 
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'transactions.flash.success',
-        ],
+      $this->add_flash_success(
+        key: 'transactions_add_success',
       );
 
-      return $this->redirectToRoute('transactions', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'transactions', 
+        parameters: $pp->ary(),
+      );
     }
 
 

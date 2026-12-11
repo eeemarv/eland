@@ -3,6 +3,7 @@
 namespace App\Controller\Contacts;
 
 use App\Command\Contacts\ContactsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Contacts\ContactsDelType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactsDelController extends AbstractController
+class ContactsDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -127,17 +128,26 @@ class ContactsDelController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Contact verwijderd.');
+      $this->add_flash_success(
+        key: 'contacts_del_success',
+        name: $contact['value'],
+      );
 
       if ($redirect_contacts)
       {
-        return $this->redirectToRoute('contacts', $pp->ary());
+        return $this->redirectToRoute(
+          route: 'contacts', 
+          parameters: $pp->ary(),
+        );
       }
 
-      return $this->redirectToRoute('users_show', [
-        ...$pp->ary(),
-        'id' => $user_id,
-      ]);
+      return $this->redirectToRoute(
+        route: 'users_show', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $user_id,
+        ],
+      );
     }
 
     if ($contact_type['abbrev'] === 'mail'

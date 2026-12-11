@@ -32,7 +32,7 @@ final class EmailMollieBulkMessageHandler
       schema: $schema
     );
 
-    $m_payments = $this->mollie_repository->get_payments_with_email_addresses(
+    $m_payments = $this->mollie_repository->get_selected(
       payment_ids: $payment_ids,
       schema: $schema,
     );
@@ -46,37 +46,33 @@ final class EmailMollieBulkMessageHandler
         continue;
       }
 
+      $user = $payment['user'];
       $to_email_addresses = [];
 
       foreach ($payment['email_addresses'] as $email)
       {
-        $to_email_addresses[] = new Address($email, $payment['name']);
+        $to_email_addresses[] = new Address($email, $user['name']);
       }
 
       $checkout_token = Uuid::fromRfc4122($payment['checkout_token']);
+
+      $description_prefix = isset($user['code']) ? $user['code'] . ' ' : ''; 
 
       $context = [
         'subject'         => $message->subject,
         'checkout_token'  => $checkout_token->toBase58(),
         'amount'          => strtr($payment['amount'], '.', ',') . ' EUR',
-        'description'     => $payment['code'] . ' ' . $payment['description'],
-        'code'            => $payment['code'],
-        'name'            => $payment['name'],
+        'description'     => $description_prefix . $payment['description'],
+        'code'            => $user['code'] ?? null,
+        'name'            => $user['name'],
       ];
-
-      $embedded_context = [];
-
-      foreach (BulkCnst::MOLLIE_TPL_VARS as $tpl_key => $u_key)
-      {
-        $embedded_context[$tpl_key] = $context[$u_key];
-      }
 
       $m_dispatch = new EmailDispatchMessage(
         template: 'mollie_bulk/mollie_bulk_message',
         message_class: get_class($message),
         context: $context,
         embedded_template: $message->content,
-        embedded_context: $embedded_context,
+        embedded_context: $context,
         bulk_id: $bulk_id,
         bulk_created_by: $sender_id,
         mollie_payment_id: $payment_id,

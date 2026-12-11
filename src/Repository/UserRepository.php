@@ -280,11 +280,14 @@ class UserRepository
     return $account_codes;
   }
 
+  /**
+   * To verify uniqueness
+   */
   public function get_all_names(
     Schema $schema,
   ):array
   {
-    $name_ary = [];
+    $ary = [];
 
     $stmt = $this->db->prepare('select name
       from ' . $schema->str() . '.users
@@ -293,17 +296,49 @@ class UserRepository
 
     $res = $stmt->executeQuery();
 
-    while ($row = $res->fetchAssociative())
+    while ($name = $res->fetchOne())
     {
-      if (empty($row['name']))
+      if (empty($name))
       {
         continue;
       }
 
-      $name_ary[] = $row['name'];
+      $ary[] = $name;
     }
 
-    return $name_ary;
+    return $ary;
+  }
+
+  /**
+   * To verify uniqueness
+   */
+  public function get_all_emails(
+    Schema $schema,
+  ):array
+  {
+    $ary = [];
+
+    $stmt = $this->db->prepare('select c.value
+      from ' . $schema->str() . '.contact c
+      inner join ' . $schema->str() . '.type_contact t
+        on t.id = c.id_type_contact
+      where c.value is not null
+        and t.abbrev = \'mail\'
+      order by c.value asc');
+
+    $res = $stmt->executeQuery();
+
+    while ($email = $res->fetchOne())
+    {
+      if (empty($email))
+      {
+        continue;
+      }
+
+      $ary[$email] = true;
+    }
+
+    return array_keys($ary);
   }
 
   public function count_active_by_code(
@@ -1635,38 +1670,34 @@ class UserRepository
     return $data;
   }
 
+  /**
+   * For validation
+   */
   public function is_unique_code(
     string $code,
     null|int $except_id,
     Schema $schema,
   ): bool
   {
-    if ($code === '') {
-      throw new LogicException('Code can not be empty string.');
+    if (empty($code)) 
+    {
+      throw new LogicException(
+        'Code can not be empty string.'
+      );
     }
 
     $lower_code = strtolower($code);
 
-    $query =
-      'select id
+    $query = 'select id
 			from ' . $schema->str() . '.users
 			where code is not null
-				and lower(code) = :lower_code';
-
-    if (isset($except_id))
-    {
-      $query .= ' and id <> :except_id';
-    }
+				and lower(code) = :lower_code
+        and (cast(:except_id as integer) is null
+          or id <> :except_id)';
 
     $stmt = $this->db->prepare($query);
-
     $stmt->bindValue('lower_code', $lower_code, Types::STRING);
-
-    if (isset($except_id))
-    {
-      $stmt->bindValue('except_id', $except_id, Types::INTEGER);
-    }
-
+    $stmt->bindValue('except_id', $except_id, Types::INTEGER);
     $res = $stmt->executeQuery();
     $id = $res->fetchOne();
 
@@ -1678,6 +1709,9 @@ class UserRepository
     return false;
   }
 
+  /** 
+   * For validation 
+   */
   public function is_unique_name(
     string $name,
     null|int $except_id,
@@ -1686,33 +1720,70 @@ class UserRepository
   {
     if (empty($name))
     {
-      throw new LogicException('Name can not be empty string.');
+      throw new LogicException(
+        'Name can not be empty string.'
+      );
     }
 
     $lower_name = strtolower($name);
 
-    $query =
-      'select id
+    $query = 'select id
 			from ' . $schema->str() . '.users
 			where name is not null
-				and lower(name) = :lower_name';
-
-    if (isset($except_id)) {
-      $query .= ' and id <> :except_id';
-    }
+				and lower(name) = :lower_name
+        and (cast(:except_id as integer) is null
+          or id <> :except_id)';
 
     $stmt = $this->db->prepare($query);
-
     $stmt->bindValue('lower_name', $lower_name, Types::STRING);
-
-    if (isset($except_id)) {
-      $stmt->bindValue('except_id', $except_id, Types::INTEGER);
-    }
-
+    $stmt->bindValue('except_id', $except_id, Types::INTEGER);
     $res = $stmt->executeQuery();
     $id = $res->fetchOne();
 
-    if ($id === false) {
+    if ($id === false) 
+    {
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * For validation
+   */
+  public function is_unique_email(
+    string $email,
+    null|int $except_id,
+    Schema $schema,
+  ): bool
+  {
+    if (empty($email))
+    {
+      throw new LogicException(
+        'Email can not be empty string.'
+      );
+    }
+
+    $lower_email = strtolower($email);
+
+    $query = 'select c.id
+			from ' . $schema->str() . '.contact c
+      inner join ' . $schema->str() . '.type_contact t
+        on t.id = c.id_type_contact
+			where c.value is not null
+        and t.abbrev = \'mail\'
+				and lower(c.value) = :lower_email
+        and (cast(:except_id as integer) is null 
+          or c.user_id <> :except_id)';
+
+    $stmt = $this->db->prepare($query);
+    $stmt->bindValue('lower_email', $lower_email, Types::STRING);
+    $stmt->bindValue('except_id', $except_id, Types::INTEGER);
+    $res = $stmt->executeQuery();
+    $id = $res->fetchOne();
+
+    if ($id === false) 
+    {
       return true;
     }
 

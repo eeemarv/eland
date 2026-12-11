@@ -2,15 +2,15 @@
 
 namespace App\Controller\ContactForm;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactFormLinkSentController extends AbstractController
+class ContactFormLinkSentController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

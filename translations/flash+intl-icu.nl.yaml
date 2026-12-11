@@ -1,0 +1,885 @@
+user: >-
+  {ao}{code} {name}{ac} {user_info}
+
+email_notification: >-
+  {sent, select,
+    yes {Een notificatie email werd verzonden naar {name}}
+    no {Er werd geen notificatie email verzonden naar {name}}
+    other {**ERR**}
+  }
+email_not_sent_to_user: >-
+  Wegens ontbreken van email adres werd geen
+  email verzonden naar {name}
+email_open_confirm_link_message: >-
+  Open je E-mailbox en klik de link aan
+  die we je zonden om je bericht te bevestigen.
+  De link blijft een uur geldig.
+email_disabled: >-
+  E-mail functies zijn
+  uitgeschakeld door de beheerder.
+  Je kan dit formulier niet gebruiken
+email_no_support_config: >-
+  Er is geen support E-mail adres
+  ingesteld door de beheerder.
+  Je kan dit formulier niet gebruiken.
+email_not_for_master: >-
+  Het master account kan geen,
+  E-mail berichten versturen.
+email_missing_for_your_account: >-
+  Je hebt geen E-mail adres
+  ingesteld voor je account.
+email_sent: >-
+  Email bericht verzonden
+email_sent_to: >-
+  {count, plural,
+    =0 {Geen emails verzonden.}
+    =1 {Email verzonden naar:}
+    other {Emails verzonden naar:}
+  }
+email_not_sent_to: >-
+  {count, plural,
+    =0 {*-ERR-0-*}
+    =1 {Wegens ontbreken van adres,
+    geen emails verzonden naar:}
+    other {Wegens ontbreken van adres,
+    geen emails verzonden naar:}
+  }
+no_change: >-
+  Geen wijziging opgeslagen
+no_change_for: >-
+  {count, plural,
+    =0  {*-ERR-0-*}
+    =1 {Geen wijziging voor 1 gebruiker}
+    other {Geen wijziging voor {count, number} gebruikers}
+  }
+
+maintenance: >-
+  De website is niet beschikbaar
+  wegens onderhoudswerken. Enkel admins
+  kunnen inloggen.
+
+#### Route related ####
+
+categories_add_success: >-
+  Categorie "{name}" toegevoegd
+categories_del_success: >-
+  Categorie "{name}" verwijderd
+categories_edit_success: >-
+  Categorie naam "{old_value}" 
+  aangepast naar "{new_value}"
+categories_edit_warning: >-
+  Categorie "{name}" ongewijzigd
+categories_success: >-
+  Categorie ordening aangepast
+categories_warning: >-
+  Categorie ordening ongewijzigd
+
+cms_edit_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {1 content block aangepast}
+    other {{count, number} content blokken aangepast}
+  }
+cms_edit_warning: >-
+  Geen content aangepast
+
+config_admin_success: Admin instelling aangepast
+config_admin_warning: Admin instelling niet aangepast
+
+config_ext_url_success: Externe URL aangepast
+config_ext_url_warning: Externe URL niet aangepast
+
+config_landing_page_success: Landingspagina aangepast
+config_landing_page_warning: Landingspagina niet aangepast
+
+config_logo_success: Nieuw logo opgeladen
+config_logo_warning: Geen logo opgeladen
+
+config_logo_del_success: Het logo is verwijderd
+config_logo_del_warning: Het logo is niet verwijderd
+
+config_maintenance_success: Onderhouds modus aangepast
+config_maintenance_warning: Onderhouds modus niet aangepast
+
+config_modules_success: Modules aangepast
+config_modules_warning: Modules niet aangepast
+
+config_mail_success: E-mail instellingen aangepast
+config_mail_warning: E-mail instellingen niet aangepast
+
+config_mail_addr_success: E-mail adressen aangepast
+config_mail_addr_warning: E-mail adressen niet aangepast
+
+config_name_success: Naam systeem of hoofding paneel aangepast
+config_name_warning: Naam systeem en hoofding paneel niet aangepast
+
+config_notifications_success: >-
+  Configuratie van de meldingen aangepast
+config_notifications_warning: >-
+  Configuratie van de meldingen niet aangepast
+
+contact_form_confirm_success: >-
+  Je bericht is verzonden.
+contact_form_confirm_expired: >-
+  Je bericht werd niet bevestigd binnen de tijd.
+  Probeer het opnieuw.
+contact_form_confirm_already_confirmed: >-
+  Dit bericht werd reeds eerder bevestigd
+  en verzonden {confirmed_at}
+contact_form_confirm_not_found: >-
+  Ongeldig token.
+
+contact_types_add_success: >-
+  Contact type "{name}" toegevoegd
+contact_types_del_success: >-
+  Contact type "{name}" verwijderd
+contact_types_edit_success: >-
+  Contact type "{name}" aangepast
+contact_types_edit_warning: >-
+  Contact type "{name}" ongewijzigd
+
+contacts_bulk_access_success: >- 
+  {count, plural, 
+    =0 { ** ERR-0- ** }
+    =1 {Zichtbaarheid van 1 contact aangepast}
+    other {Zichtbaarheid van {count, number} contacten aangepast}
+  }
+contacts_bulk_access_warning: >- 
+  warning: >- 
+    {count, plural, 
+      =0 { ** ERR-0- ** }
+      =1 {Zichtbaarheid van 1 contact niet aangepast}
+      other {Zichtbaarheid van {count, number} contacten niet aangepast}
+    }
+contacts_add_success: >-
+  Contact "{name}" toegevoegd
+contacts_edit_success: >-
+  Contact "{name}" aangepast
+contacts_edit_warning: >-
+  Contact "{name}" ongewijzigd
+contacts_del_success: >-
+  Contact "{name}" verwijderd
+
+docs_add_error: >- 
+  Fout bij het opladen van het document
+docs_add_success: >-
+  Document "{name}" opgeladen
+docs_del_success: >-
+  Document "{name}" verwijderd
+docs_map_add_success: >- 
+  Map "{name}" aangemaakt
+docs_map_del_success: >- 
+  Map "{name}" bevatte geen items meer 
+  en werd automatisch gewist
+docs_edit_success: >-
+  Document data "{name}" aangepast
+docs_edit_warning: >-
+  Document data "{name}" ongewijzigd  
+docs_map_edit_success: >-
+  Document map naam aangepast van "{old_value}"
+  naar "{new_value}"
+docs_map_edit_warning: >-
+  Document map naam "{name}" ongewijzigd 
+
+email_settings_success: >- 
+  Email instellingen aangepast
+email_settings_warning: >- 
+  Email instellingen ongewijzigd
+
+forum_add_topic_success: >-
+  Forum onderwerp "{name}" toegevoegd
+forum_del_post_success: >-
+  Forum post uit onderwerp "{name}" verwijderd  
+forum_del_topic_success: >-
+  Forum onderwerp "{name}" verwijderd
+forum_edit_post_success: >-
+  Forum post uit onderwerp "{name}" aangepast
+forum_edit_post_warning: >-
+  Forum post uit onderwerp "{name}" ongewijzigd
+forum_edit_topic_success: >-
+  Forum onderwerp "{name}" aangepast
+forum_edit_topic_warning: >-
+  Forum onderwerp "{name}" ongewijzigd
+
+
+index_contact_form_success: >-
+  Je bericht is verstuurd.
+index_contact_form_explain: >-
+  Er wordt spoedig contact met je opgenomen.
+
+index_contact_confirm_success: >-
+  Je bericht is verzonden.
+index_contact_confirm_expired: >-
+  Je bericht werd niet bevestigd binnen de tijd.
+  Probeer het opnieuw.
+index_contact_confirm_already_confirmed: >-
+  Dit bericht werd reeds eerder bevestigd
+  en verzonden {confirmed_at}
+index_contact_confirm_not_found: >-
+  Ongeldig token.
+
+login_success: Je bent ingelogd
+login_success_master: Ingelogd als master
+logout_success: Je bent uitgelogd
+
+mail_contact_success: >-
+  Email verzonden naar {name}
+
+
+messages_add:
+
+messages_cleanup_success: >-
+  Geldigheid en opruiming instellingen van
+  vraag en aanbod aangepast
+messages_cleanup_warning: >-
+  Geldigheid en opruiming instellingen van
+  vraag en aanbod ongewijzigd
+
+messages_del:
+
+
+messages_edit:
+
+messages_images_del:
+
+
+messages_modules_success: >-
+  Submodules/velden vraag en aanbod aangepast
+messages_modules_warning: >-
+  Submodules/velden vraag en aanbod ongewijzigd
+
+mollie_bulk_cancel_success: >-
+  {count, plural, 
+    =0 {** ERR **}
+    =1 {1 Betaalverzoek geannuleerd}
+    other {{count, number} betaalverzoeken geannuleerd} 
+  }
+mollie_bulk_cancel_warning: >-
+  {count, plural, 
+    =0 {** ERR **}
+    =1 {1 Betaalverzoek ongewijzigd}
+    other {{count, number} betaalverzoeken ongewijzigd} 
+  }
+
+mollie_checkout_test_modus: >-
+  TEST modus! Er zijn momenteel geen echte
+  betalingen mogelijk.
+
+mollie_config_success: >-
+  De Mollie Integratie Modus is aangepast
+mollie_config_warning: >-
+  De Mollie Integratie Modus is ongewijzigd
+mollie_config_test_api_key_success: >-
+  {operation_type, select,
+    update {De Mollie Test Api Key is aangepast}
+    add {De Mollie Test Api Key is toegevoegd}
+    other {** ERR **}
+  }
+mollie_config_test_api_key_warning: >-
+  De Mollie Test Api Key is ongewijzigd
+mollie_config_live_api_key_success: >-
+  {operation_type, select,
+    update {De ;ive Mollie Api Key is aangepast}
+    add {De live Mollie Api Key is toegevoegd}
+    other {** ERR **}
+  }
+mollie_config_live_api_key_warning: >-
+  De live Mollie Api Key is ongewijzigd
+mollie_config_webhook_key_success: >-
+  {operation_type, select,
+    update {De Mollie Webhook Key is aangepast}
+    add {De Mollie Webhook Key is toegevoegd}
+    other {** ERR **}
+  }
+mollie_config_webhook_key_warning: >-
+  De Mollie Webhook Key is ongewijzigd
+mollie_payments_bulk_cancel_success: >-
+  {count, plural,
+    =0 {**ERR**}
+    =1 {Volgend betaalverzoek werd geannuleerd:}
+    other {Volgende betaalverzoeken werden geannuleerd:}
+  }
+
+mollie_no_apikey: >-
+  Betalingen met Mollie zijn niet mogelijk want
+  er is geen Mollie apikey ingesteld in de
+  {ao}configuratie{ac}.
+mollie_no_live_apikey: >-
+  Er is geen <code>live_</code> Mollie apikey
+  ingsteld in de {ao}configuratie{ac}. Betalingen
+  kunnen niet uitgevoerd worden!
+
+mollie_payments_add_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {1 betalingsverzoek met omschrijving
+    "{description}" aangemaakt voor}
+    other {{count, number} betalingsverzoeken met omschrijving
+    "{description}" aangemaakt voor}
+  }
+
+news_add_success: >-
+  Nieuwsbericht "{name}" aangemaakt
+news_edit_success: >- 
+  Nieuwsbericht "{name}" aangepast
+news_edit_warning: >- 
+  Nieuwsbericht "{name}" ongewijzigd
+news_del_success:
+  Nieuwsbericht "{name}" verwijderd
+news_sort_success:
+  Sortering nieuwsberichten aangepast
+news_sort_warning:
+  Sortering nieuwsberichten ongewijzigd
+
+notifications:
+
+password_reset_link_sent: >-
+  Een link om je paswoord te resetten
+  werd naar je E-mailbox verzonden.
+  Deze link blijft een uur geldig.
+password_reset_success:
+  Je paswoord is succesvol opnieuw ingesteld
+
+register_form_confirm_success: >-
+  Je inschrijving is geslaagd
+register_form_confirm_expired: >-
+  Je inschrijving werd niet bevestigd binnen de tijd.
+  Probeer het opnieuw.
+register_form_confirm_already_confirmed: >-
+  Je inschrijving werd reeds eerder
+  bevestigd {confirmed_at}
+register_form_confirm_not_found: >-
+  Ongeldig token
+
+register_form_link_sent: >-
+  Open je E-mailbox en klik op de
+  bevestigingslink in de E-mail die we
+  naar je gestuurd hebben om je inschrijving
+  te voltooien. De link blijft een uur geldig.
+
+support_form_success: >-
+  Je bericht werd verstuurd naar de administratie
+  van {name}
+
+tags_add_success: >-
+  Tag {tag} toegevoegd
+tags_del_success: >-
+  Tag {tag} verwijderd
+tags_edit_success: >-
+  Tag {tag} aangepast
+tags_edit_warning: >-
+  Tag {tag} ongewijzigd
+tags_list_success: >-
+  Volgorde van tags aangepast
+tags_list_warning: >-
+  Volgorde van tags ongewijzigd
+
+transactions_bulk_service_stuff_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Diensten/spullen veld van 1
+    transactie aangepast}
+    other {Diensten/spullen veld van {count, number}
+    transacties aangepast}
+  }
+transactions_bulk_service_stuff_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Diensten/spullen veld van 1
+    transactie NIET aangepast}
+    other {Diensten/spullen veld van {count, number}
+    transacties NIET aangepast}
+  }          
+
+transactions_add:  
+
+transactions_autominlimit_success: >-
+  Het automatische minimum limiet percentage
+  is aangepast van {old_value}% naar {new_value}%
+transactions_autominlimit_warning: >-
+  Het automatische minimum limiet percentage
+  is ongewijzigd
+
+transactions_currency_success: >-
+  Munteenheid aangepast
+transactions_currency_warning: >-
+  Munteenheid ongewijzigd
+
+transactions_edit_description_success: >-
+  Omschrijving van transactie aangepast van
+  "{old_value}" naar "{new_value}"
+transactions_edit_description_warning: >-
+  Omschrijving van transactie ongewijzigd
+
+transactions_edit_service_stuff_success: >-
+  Diensten/Spullen veld van transactie aangepast
+transactions_edit_service_stuff_warning: >-
+  Diensten/Spullen veld van transactie ongewijzigd
+
+transactions_invitations_add:
+
+transactions_invitations_config:
+
+transactions_mass_many_to_one_success: >-
+  {count, plural,
+    0 {** ERR **}
+    1 {1 transactie}
+    other {{count, number} transacties}
+  } met omschrijving "{description}"
+  voor in totaal {total_amount} {currency}
+  naar account {oa}{to_account}{ca} van accounts
+
+transactions_mass_one_to_many_success: >-
+  {count, plural,
+    0 {** ERR **}
+    1 {1 transactie}
+    other {{count, number} transacties}
+  } met omschrijving "{description}"
+  voor in totaal {total_amount} {currency}
+  van account
+  {oa}{from_account}{ca} naar accounts
+
+transactions_modules_success: >-
+  Submodules/velden transacties aangepast
+transactions_modules_warning: >-
+  Submodules/velden transacties ongewijzigd
+
+transactions_system_limits_success: >-
+  Systeemslimieten aangepast
+transactions_system_limits_warning: >-
+  Systeemslimieten ongewijzigd
+
+
+transactions_leaving_eq:
+
+users_account_code_edit_success: >-
+  {mode, select,
+    add {Het transactie-account is aangemaakt met code {value}}
+    edit {De code van het account is aangepast van
+    "{old_value}" naar "{new_value}"}
+    other {**ERR**}
+  }
+users_account_code_edit_warning: >-
+  Geen wijziging van de code van het transactie account
+
+users_account_leaving_edit_success: >-
+  {leaving, select,
+    yes {Account {value} heeft nu "uitstapper" status}
+    no {De "uitstapper" status is verwijderd van account {value}}
+    other {**ERR**}
+  }
+users_account_leaving_edit_warning: >-
+  Geen wijziging in "uitstapper" status
+
+users_account_limits_edit_max_success: >-
+  {mode, select,
+    add {De maximum limiet van
+    account {name} is ingesteld op {new_value}
+    {currency}}
+    edit {De maximum limiet van account {name} is
+    aangepast van {old_value} naar {new_value}
+    {currency}}
+    del {De maximum limiet
+    van account {name} is gewist}
+    other {**ERR**}
+  }
+users_account_limits_edit_max_warning: >-
+  De maximum limiet van account {name} is ongewijzigd
+users_account_limits_edit_min_success: >-
+  {mode, select,
+    add {De minimum limiet van
+    account {name} is ingesteld op {new_value}
+    {currency}}
+    edit {De minimum limiet van account {name} is
+    aangepast van {old_value} naar {new_value}
+    {currency}}
+    del {De minimum limiet
+    van account {name} is gewist}
+    other {**ERR**}
+  }
+users_account_limits_edit_min_warning: >-
+  De minimum limiet van account {name} is ongewijzigd
+
+users_active_edit_success: >-
+  {is_active, select,
+    yes {Het gebruikersaccount van {name} is geactiveerd}
+    no {Het gebruikersaccount van {name} is gedesactiveerd}
+    other {**ERR**}
+  }
+users_active_edit_warning: >-
+  Het gebruikersaccount van {name} is ongewijzigd
+
+users_add_success:
+  Gebruiker {name} toegevoegd
+
+users_admin_comments_edit_success: >-
+  Admin commentaar voor {name} is aangepast
+users_admin_comments_edit_warning: >-
+  Admin commentaar voor {name} is ongewijzigd
+
+users_birthdate_edit_success: >-
+  {self, select,
+    yes {Je geboortedatum is aangepast}
+    no {De geboortedatum van {name} is aangepast}
+    other {**ERR**}
+  }
+users_birthdate_edit_warning: >-
+  {self, select,
+    yes {Je geboortedatum is ongewijzigd}
+    no {De geboortedatum van {name} is ongewijzigd}
+    other {**ERR**}
+  }
+
+users_comments_edit_success: >-
+  {self, select,
+    yes {De commentaar voor je profiel is
+    aangepast}
+    no {De commentaar voor {name} is aangepast}
+    other {**ERR**}
+  }
+users_comments_edit_warning: >-
+  {self, select,
+    yes {Het commentaar voor je profiel is
+    ongewijzigd}
+    no {Het commentaar voor {name} is ongewijzigd}
+    other {**ERR**}
+  }
+
+users_config_modules_success: >-
+  Submodules/velden leden aangepast
+users_config_modules_warning: >-
+  Submodules/velden leden ongewijzigd
+
+users_config_full_name_success: >-
+  Configuratie volledige naam aangepast
+users_config_full_name_warning: >-
+  Configuratie volledige naam ongewijzigd
+
+users_config_leaving_success: >-
+  Configuratie uitstappende leden aangepast
+users_config_leaving_warning: >-
+  Configuratie uitstappende leden ongewijzigd
+
+users_config_new_success: >-
+  Configuratie instappende leden aangepast
+users_config_new_warning: >-
+  Configuratie instappende leden ongewijzigd
+
+users_config_periodic_mail_success: >-
+  Periodieke overzichts e-mail configuratie
+  van {name} aangepast
+users_config_periodic_mail_warning: >-
+  Periodieke overzichts e-mail configuratie
+  van {name} ongewijzigd
+
+users_config_username_success: >-
+  Gebruikersnaam configuratie aangepast
+users_config_username_warning: >-
+  Gebruikersnaam configuratie ongewijzigd
+
+users_del_success:
+  Gebruiker {name} gewist
+
+users_full_name_edit_success: >-
+  {self, select,
+    yes {Je volledige naam is aangepast van
+    "{old_value}" naar "{new_value}"}
+    no {De volledige naam van {name} is
+    aangepast van "{old_value}" naar
+    "{new_value}"}
+    other {**ERR**}
+  }
+users_full_name_edit_warning: >-
+  {self, select,
+    yes {Je volledige naam is ongewijzigd}
+    no {De volledige naam van {name} is ongewijzigd}
+    other {**ERR**}
+  }
+users_full_name_access_edit_success: >-
+  {self, select,
+    yes {De zichtbaarheid van je volledige naam
+    is aangepast}
+    no {De zichtbaarheid van de volledige naam van
+    {name} is aangepast}
+    other {**ERR**}
+  }
+users_full_name_access_edit_warning: >-
+  {self, select,
+    yes {De zichtbaarheid van je volledige naam
+    is ongewijzigd}
+    no {De zichtbaarheid van de volledige naam van
+    {name} is ongewijzigd}
+    other {**ERR**}
+  }
+
+users_hobbies_edit_success: >-
+  {self, select,
+    yes {Hobbies en interesses in je profiel aangepast}
+    no {Hobbies en interesses van {name} aangepast}
+    other {**ERR**}
+  }
+users_hobbies_edit_warning: >-
+  {self, select,
+    yes {Hobbies en interesses in je profiel ongewijzigd}
+    no {Hobbies en interesses van {name} ongewijzigd}
+    other {**ERR**}
+  }
+users_image_del_success: >-
+  {self, select,
+    yes {Je profielafbeelding is verwijderd}
+    no {De profielafbeelding van {name} is verwijderd}
+    other {**ERR**}
+  }
+
+users_name_edit_success: >-
+  {self, select,
+    yes {Je gebruikersnaam is aangepast
+    van "{old_value}" naar "{new_value}"}
+    no {Gebruikersnaam aangepast van
+    "{old_value}" naar "{new_value}"}
+    other {**ERR**}
+  }
+users_name_edit_warning: >-
+  {self, select,
+    yes {Je gebruikersnaam is ongewijzigd}
+    no {Gebruikersnaam is ongewijzigd}
+    other {**ERR**}
+  }
+
+users_periodic_overview_edit_success: >-
+  {self, select,
+    yes {{enabled, select,
+      yes {Je ontvangt vanaf nu de periodieke email}
+      no {Je ontvangt vanaf nu niet meer de periodieke email}
+      other {** ** ** ERR ** ** **}
+    }}
+    no {{enabled, select,
+      yes {{name} ontvangt vanaf nu de periodieke email}
+      no {{name} ontvangt vanaf nu niet meer de periodieke email}
+      other {** ** ERR ** **}
+    }}
+    other {**ERR**}
+  }
+users_periodic_overview_edit_warning: >-
+  Ontvangst van periodieke email van {name} ongewijzigd
+
+users_postcode_edit_success: >-
+  {mode, select,
+    add {}
+    edit {{self, select,
+      yes {De postcode in je profiel is aangepast
+      van {old_value} naar {new_value}}
+      no {De postcode voor {name} is aangepast van
+      {old_value} naar {new_value}}
+      other {**ERR**}
+    }}
+    other {**ERR**}
+  }
+users_postcode_edit_warning: >-
+  {mode, select,
+    add {}
+    edit {{self, select,
+      yes {De postcode in je profiel is ongewijzigd}
+      no {De postcode voor {name} is ongewijzigd}
+      other {**ERR**}
+    }}
+    other {**ERR**}
+  }
+
+users_bulk_full_name_access_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Zichtbaarheid volledige naam aangepast
+    van 1 gebruiker}
+    other {Zichtbaarheid volledige naam aangepast
+    van {count, number} gebruikers}
+  }
+users_bulk_full_name_access_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Zichtbaarheid volledige naam niet aangepast
+    van 1 gebruiker}
+    other {Zichtbaarheid volledige naam niet aangepast
+    van {count, number} gebruikers}
+  }
+users_bulk_comments_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Commentaar aangepast
+    voor 1 gebruiker}
+    other {Commentaar aangepast
+    voor {count, number} gebruikers}
+  }
+users_bulk_comments_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Commentaar niet aangepast
+    voor 1 gebruiker}
+    other {Commentaar niet aangepast
+    voor {count, number} gebruikers}
+  }
+users_bulk_admin_comments_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Commentaar van de admin aangepast
+    voor 1 gebruiker}
+    other {Commentaar van de admin aangepast
+    voor {count, number} gebruikers}
+  }
+users_bulk_admin_comments_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Commentaar van de admin niet aangepast
+    voor 1 gebruiker}
+    other {Commentaar van de admin niet aangepast
+    voor {count, number} gebruikers}
+  }
+users_bulk_min_limit_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {{deleted, select, 
+      yes {Minimum limiet verwijderd van
+      1 account}
+      no {Minimum limiet aangepast naar
+      {min_limit} {currency} van 1 account}
+      other {** ERR **}
+      }}
+    other {{deleted, select,
+      yes {Minimum limiet verwijderd van 
+      {count, number} accounts}
+      no {Minimum limiet aangepast
+      naar {min_limit} {currency}
+      van {count, number} accounts}
+      other {** ERR **}
+      }}
+  }
+users_bulk_min_limit_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Minimum limiet ongewijzigd voor
+    1 account}
+    other {Minimum limiet ongewijzigd voor
+    {count, number} accounts}
+  }
+users_bulk_max_limit_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {{deleted, select, 
+      yes {Maximum limiet verwijderd van
+      1 account}
+      no {Maximum limiet aangepast naar
+      {max_limit} {currency} van 1 account}
+      other {** ERR **}
+      }}
+    other {{deleted, select,
+      yes {Maximum limiet verwijderd van 
+      {count, number} accounts}
+      no {Maximum limiet aangepast
+      naar {max_limit} {currency}
+      van {count, number} accounts}
+      other {** ERR **}
+      }}
+  }
+users_bulk_max_limit_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Maximum limiet ongewijzigd voor
+    1 account}
+    other {Maximum limiet ongewijzigd voor
+    {count, number} accounts}
+  }
+users_bulk_active_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {{activated, select,
+      yes {1 gebruiker geactiveerd}
+      no {1 gebruiker gedesactiveerd}
+      other {**ERR**}
+      }}
+    other {{activated, select,
+      yes {{count, number} gebruikers geactiveerd}
+      no {{count, number} gebruikers gedesactiveerd}
+      other {**ERR**}
+      }}
+  }
+users_bulk_active_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {1 Gebruiker ongewijzigd}
+    other {{count, number} Gebruikers ongewijzigd}
+  }
+users_bulk_leaving_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {{leaving, select,
+      yes {1 gebruikersaccount is uitstapper}
+      no {1 gebruikersaccount is geen uitstapper}
+      other {**ERR**}
+      }}
+    other {{leaving, select,
+      yes {{count, number} gebruikersaccounts zijn uitstappers}
+      no {{count, number} gebruikersaccounts zijn geen uitstappers}
+      other {**ERR**}
+      }}
+  }
+users_bulk_leaving_warning: >-
+  warning: >-
+    {count, plural,
+      =0 {** ERR **}
+      =1 {1 Gebruiker ongewijzigd}
+      other {{count, number} Gebruikers ongewijzigd}
+    }
+users_bulk_tags_add_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Bij 1 gebruiker is tag {tag} toegevoegd}
+    other {Bij {count, number} gebruikers is tag {tag} toegevoegd}
+  }
+users_bulk_tags_add_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Bij 1 gebruiker kon tag {tag} niet toegevoegd
+    worden}
+    other {Bij {count, number} gebruikers kon tag {tag} niet toegevoegd
+    worden}
+  }
+users_bulk_tags_del_success: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Van 1 gebruiker is tag {tag} verwijderd}
+    other {Van {count, number} gebruikers is tag {tag} verwijderd}
+  }
+users_bulk_tags_del_warning: >-
+  {count, plural,
+    =0 {** ERR **}
+    =1 {Bij 1 gebruiker kon tag {tag} niet verwijderd
+    worden}
+    other {Bij {count, number} gebruikers kon tag {tag} niet verwijderd
+    worden}
+  }
+
+users_password_edit_success: >-
+  {self, select,
+    yes {Je paswoord is gewijzigd}
+    no {Het paswoord van {name} is gewijzigd}
+    other {**ERR**}
+  }
+
+users_role_edit_success: >-
+  De rol/rechten van {name} zijn aangepast van
+  {old_value} naar {new_value}
+users_role_edit_warning: >-
+  De rol/rechten van {name} zijn niet gewijzigd
+
+users_tags_assign_success: >-
+  {self, select,
+    yes {Tags voor je profiel aangepast}
+    no {Tags voor {name} aangepast}
+    other {**ERR**}
+  }
+users_tags_assign_warning: >-
+  {self, select,
+    yes {Tags voor je profiel ongewijzigd}
+    no {Tags voor {name} ongewijzigd}
+    other {**ERR**}
+  }

@@ -3,11 +3,11 @@
 namespace App\Controller\UsersConfig;
 
 use App\Command\UsersConfig\UsersConfigUsernameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\UsersConfig\UsersConfigUsernameType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersConfigUsernameController extends AbstractController
+class UsersConfigUsernameController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -58,24 +58,21 @@ class UsersConfigUsernameController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_config_username.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'users_config_username_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'users_config_username_warning',
         );
       }
 
-      return $this->redirectToRoute('users_config_username', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'users_config_username', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('users_config/users_config_username.html.twig', [

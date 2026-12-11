@@ -4,6 +4,7 @@ namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsBulkServiceStuffCommand;
 use App\Command\Transactions\TransactionsFilterCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsBulkServiceStuffType;
 use App\Form\Type\Transactions\TransactionsFilterType;
 use App\Repository\TransactionLogRepository;
@@ -11,7 +12,6 @@ use App\Repository\TransactionRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class TransactionsController extends AbstractController
+class TransactionsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -200,27 +200,17 @@ class TransactionsController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions.bulk.service_stuff.flash.success',
-            'params'  => [
-              'count' => count($changed_ary),
-            ],
-          ],
+        $this->add_flash_success(
+          key: 'transactions_bulk_service_stuff_success',
+          count: count($changed_ary),
         );        
       }
 
       if (count($not_changed_ary))
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'transactions.bulk.service_stuff.flash.warning',
-            'params'  => [
-              'count' => count($not_changed_ary),
-            ],
-          ],
+        $this->add_flash_warning(
+          key: 'transactions_bulk_service_stuff_warning',
+          count: count($not_changed_ary),
         );        
       }
 

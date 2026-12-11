@@ -3,6 +3,7 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigMailAddrCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigMailAddrType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -16,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigMailAddrController extends AbstractController
+class ConfigMailAddrController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -55,20 +56,14 @@ class ConfigMailAddrController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_mail_addr.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_mail_addr_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_mail_addr_warning',
         );
       }
 

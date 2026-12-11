@@ -3,6 +3,7 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigMaintenanceCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigMaintenanceType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -16,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigMaintenanceController extends AbstractController
+class ConfigMaintenanceController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -55,20 +56,14 @@ class ConfigMaintenanceController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_maintenance.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_maintenance_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_maintenance_warning',
         );
       }
 

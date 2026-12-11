@@ -2,13 +2,13 @@
 
 namespace App\Controller\Mollie;
 
+use App\Controller\BaseController;
 use App\Email\Mollie\Confirmation\EmailMollieConfirmationMessage;
 use App\Repository\MollieRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
 use App\Service\ConfigService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
 use Mollie\Api\MollieApiClient;
@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class MollieWebhookController extends AbstractController
+class MollieWebhookController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

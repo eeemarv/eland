@@ -3,12 +3,12 @@
 namespace App\Controller\ContactForm;
 
 use App\Command\ContactForm\ContactFormCommand;
+use App\Controller\BaseController;
 use App\Email\ContactForm\Confirm\EmailContactFormConfirmMessage;
 use App\Form\Type\ContactForm\ContactFormType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -18,7 +18,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
 
 #[AsController]
-class ContactFormController extends AbstractController
+class ContactFormController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
@@ -78,20 +78,23 @@ class ContactFormController extends AbstractController
 
       $this->addFlash('content', 'link_sent');
 
-      return $this->redirectToRoute('contact_form_link_sent', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'contact_form_link_sent', 
+        parameters: $pp->ary(),
+      );
     }
 
     if (!$mail_enabled)
     {
-      $this->addFlash('warning', [
-        'key' => 'flash.email.functions_disabled',
-      ]);
+      $this->add_flash_warning(
+        key: 'email_disabled',
+      );
     }
     else if (count($support_email_addr) < 1)
     {
-      $this->addFlash('warning', [
-        'key' => 'flash.email.no_support_config',
-      ]);
+      $this->add_flash_warning(
+        key: 'email_no_support_config',
+      );
     }
 
     return $this->render('contact_form/contact_form.html.twig', [

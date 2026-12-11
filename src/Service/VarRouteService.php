@@ -32,28 +32,6 @@ class VarRouteService
 		$request = $this->request_stack->getCurrentRequest();
 		$this->route = $request->attributes->get('_route');
 
-    /*
-		$view_ary = $this->session->get('view') ?? PagesCnst::DEFAULT_VIEW;
-
-		if (isset(PagesCnst::ROUTE_TO_VIEW[$this->route]))
-		{
-			[$menu, $view] = PagesCnst::ROUTE_TO_VIEW[$this->route];
-
-			if ($view_ary[$menu] !== $view)
-			{
-				$view_ary[$menu] = $view;
-				$this->session->set('view', $view_ary);
-			}
-		}
-
-		$this->var_route_ary = [
-			'users'			=> 'users_' . $view_ary['users'],
-			'messages'		=> 'messages_' . $view_ary['messages'],
-			'messages_self'	=> 'messages_' . $view_ary['messages'] . '_self',
-			'news'			=> 'news_' . $view_ary['news'],
-		];
-    */
-
 		$default = $this->config_service->get_str(
       config_id: 'system.default_landing_page',
       schema: $this->pp->schema_o(),
@@ -83,10 +61,6 @@ class VarRouteService
   ):string
 	{
     $schema_o = new Schema($schema);
-
-
-
-
 
 		if (isset(PagesCnst::LANDING[$route_str]))
 		{

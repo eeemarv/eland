@@ -1,6 +1,8 @@
 {%- extends 'users/base/users_base.html.twig' -%}
 
 {%- set cancel_route = 'users' -%}
-{%- set cancel_route_params = {'view': users_view} -%}
+{%- set cancel_route_parameters = {
+  'view': 'users'|view_param,
+} -%}
 
 {%- block content -%}{%- endblock -%}

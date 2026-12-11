@@ -3,6 +3,7 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAccountLeavingCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAccountLeavingType;
 use App\Repository\AccountRepository;
 use App\Repository\UserLogRepository;
@@ -10,7 +11,6 @@ use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AccountsSubModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -19,7 +19,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersAccountLeavingEditController extends AbstractController
+class UsersAccountLeavingEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -87,9 +87,22 @@ class UsersAccountLeavingEditController extends AbstractController
       );
     }
 
+    if (!$user['is_active']) 
+    {
+      throw $this->createAccessDeniedException(
+        'Leaving status can not be edited of inactive user account'
+      );
+    }
+
+    if (isset($user['remote_schema']) || isset($user['remote_email'])) 
+    {
+      throw $this->createAccessDeniedException(
+        'Leaving status can not be edited of intersystem account'
+      );
+    }
+
     $code = $user['code'];
-    //$is_leaving = $user['is_leaving'];
-    $is_leaving = $user['status'] === 2;
+    $is_leaving = $user['is_leaving'];
 
     $balance = $account_repository->get_balance(
       account_id: $id,
@@ -101,7 +114,6 @@ class UsersAccountLeavingEditController extends AbstractController
     $is_intersystem = isset($user['remote_schema']) || isset($user['remote_email']);
 
     $command->is_leaving = $is_leaving;
-    $old_data = (array) $command;
 
     $form = $this->createForm(
       type: UsersAccountLeavingType::class,
@@ -120,14 +132,15 @@ class UsersAccountLeavingEditController extends AbstractController
     {
       $log_comment = $form->get('log_comment')->getData();
 
-      if ($command->is_leaving === $is_leaving) {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+      if ($is_leaving === $command->is_leaving) 
+      {
+        $this->add_flash_warning(
+          key: 'users_account_leaving_edit_warning',
+          value: $code,
         );
-      } else {
+      } 
+      else 
+      {
         $user_repository->set_is_leaving(
           id: $id,
           is_leaving: $command->is_leaving,
@@ -141,23 +154,24 @@ class UsersAccountLeavingEditController extends AbstractController
 
         $user_log_repository->insert(
           user_id: $id,
-          old_data: $old_data,
-          new_data: (array) $command,
+          old_data: ['is_leaving' => $is_leaving],
+          new_data: ['is_leaving' => $command->is_leaving],
           comment: $log_comment,
           created_by: $su->id() ?: null,
           route: $pp->route(),
           schema: $pp->schema_o(),
+          meta_data: [
+            'send_email' => $command->send_email,
+            'send_email_cc' => $command->send_email_cc,
+          ],
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_leaving_edit.flash.success',
-            'params' => [
-              'code' => $code,
-              'leaving' => $command->is_leaving ? 'yes' : 'no',
-            ]
-          ]
+        $this->add_flash_success(
+          key: 'users_account_leaving_edit_success',
+          value: $code,
+          params: [
+            'leaving' => $command->is_leaving ? 'yes' : 'no',
+          ],
         );
       }
 

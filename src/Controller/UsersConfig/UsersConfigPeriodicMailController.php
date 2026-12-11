@@ -4,11 +4,11 @@ namespace App\Controller\UsersConfig;
 
 use App\Cnst\ConfigCnst;
 use App\Command\UsersConfig\UsersConfigPeriodicMailCommand;
+use App\Controller\BaseController;
 use App\Form\Type\UsersConfig\UsersConfigPeriodicMailType;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersConfigPeriodicMailController extends AbstractController
+class UsersConfigPeriodicMailController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -261,24 +261,21 @@ class UsersConfigPeriodicMailController extends AbstractController
 
       if (array_any($changed_ary, fn($el) => $el === true))
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_config_periodic_mail.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'users_config_periodic_mail_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'users_config_periodic_mail_warning',
         );
       }
 
-      return $this->redirectToRoute('users_config_periodic_mail', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'users_config_periodic_mail', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('users_config/users_config_periodic_mail.html.twig', [

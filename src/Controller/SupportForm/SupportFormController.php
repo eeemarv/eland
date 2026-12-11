@@ -3,6 +3,7 @@
 namespace App\Controller\SupportForm;
 
 use App\Command\SupportForm\SupportFormCommand;
+use App\Controller\BaseController;
 use App\Email\SupportForm\Admin\EmailSupportFormAdminMessage;
 use App\Email\SupportForm\Copy\EmailSupportFormCopyMessage;
 use App\Form\Type\SupportForm\SupportFormType;
@@ -14,14 +15,13 @@ use App\Service\MailAddrSystemService;
 use App\Service\MailAddrUserService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class SupportFormController extends AbstractController
+class SupportFormController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -93,28 +93,39 @@ class SupportFormController extends AbstractController
 
       $this->addFlash('content', 'sent');
 
-      return $this->redirectToRoute('support_form_sent', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'support_form_sent', 
+        parameters: $pp->ary(),
+      );
     }
 
     if ($is_master)
     {
-      $this->addFlash('warning', ['key' => 'flash.email.not_for_master']);
+      $this->add_flash_warning(
+        key: 'email_not_for_master',
+      );
     }
     else
     {
       if (!$can_reply)
       {
-        $this->addFlash('warning', ['key' => 'flash.email.missing_for_your_account']);
+        $this->add_flash_warning(
+          key: 'email_missing_for_your_account',
+        );
       }
     }
 
     if (!$mail_enabled)
     {
-      $this->addFlash('warning', ['key' => 'flash.email.functions_disabled']);
+      $this->add_flash_warning(
+        key: 'email_disabled',
+      );
     }
     else if (count($support_addr) < 1)
     {
-      $this->addFlash('warning', ['key' => 'flash.email.no_support_config']);
+      $this->add_flash_warning(
+        key: 'email_no_support_config',
+      );
     }
 
     return $this->render('support_form/support_form.html.twig', [

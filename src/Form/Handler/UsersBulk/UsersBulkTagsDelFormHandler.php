@@ -6,6 +6,7 @@ use App\Command\UsersBulk\UsersBulkTagsDelCommand;
 use App\Form\Type\UsersBulk\UsersBulkTagsDelType;
 use App\Repository\TagRepository;
 use App\Repository\UserRepository;
+use App\Service\FlashService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -15,8 +16,9 @@ class UsersBulkTagsDelFormHandler extends UsersBulkBaseFormHandler
 {
   public function __construct(
     FormFactoryInterface $form_factory,
-    UserRepository $user_repository,
     PageParamsService $pp,
+    FlashService $flash_service,
+    UserRepository $user_repository,
     private readonly SessionUserService $su,
     private readonly TagRepository $tag_repository,
     private readonly Twig $twig,
@@ -24,8 +26,9 @@ class UsersBulkTagsDelFormHandler extends UsersBulkBaseFormHandler
   {
     parent::__construct(
       form_factory: $form_factory,
-      user_repository: $user_repository,
       pp: $pp,
+      flash_service: $flash_service,
+      user_repository: $user_repository,      
     );
   }
 
@@ -62,7 +65,7 @@ class UsersBulkTagsDelFormHandler extends UsersBulkBaseFormHandler
     }
 
     $user_ids_del_tag = $this->tag_repository->del_tag_for_users(
-      user_ids: $this->s_user_ids,
+      user_ids: $this->selected_ids,
       tag_id: $tag_id,
       comment: $this->log_comment,
       route: $this->pp->route(),
@@ -74,14 +77,14 @@ class UsersBulkTagsDelFormHandler extends UsersBulkBaseFormHandler
       'tag' => $tag_ary,
     ]);
 
-    $user_ids_not_del_tag = array_diff($this->s_user_ids, $user_ids_del_tag);
+    $user_ids_not_del_tag = array_diff($this->selected_ids, $user_ids_del_tag);
 
     if (count($user_ids_del_tag))
     {
       $this->add_flash_success(
-        key: 'users_list.bulk.tags_del.flash.success',
+        key: 'users_bulk_tags_del_success',
+        count: count($user_ids_del_tag),
         params: [
-          'count' => count($user_ids_del_tag),
           'tag'   => $tag,
         ],
         is_raw: true,
@@ -97,9 +100,9 @@ class UsersBulkTagsDelFormHandler extends UsersBulkBaseFormHandler
     if (count($user_ids_not_del_tag))
     {
       $this->add_flash_warning(
-        key: 'users_list.bulk.tags_del.flash.warning',
+        key: 'users_bulk_tags_del_warning',
+        count: count($user_ids_not_del_tag),
         params: [
-          'count' => count($user_ids_not_del_tag),
           'tag' => $tag,
         ],
         is_raw: true,

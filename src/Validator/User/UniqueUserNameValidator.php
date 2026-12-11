@@ -2,6 +2,7 @@
 
 namespace App\Validator\User;
 
+use App\Command\Users\UsersAddCommand;
 use App\Command\Users\UsersNameCommand;
 use App\Repository\UserRepository;
 use Symfony\Component\Validator\Constraint;
@@ -25,15 +26,22 @@ class UniqueUserNameValidator extends ConstraintValidator
   {
     if (!$constraint instanceof UniqueUserName)
     {
-      throw new UnexpectedTypeException($constraint, UniqueUserName::class);
+      throw new UnexpectedTypeException(
+        $constraint, UniqueUserName::class
+      );
     }
 
-    if (!$command instanceof UsersNameCommand)
+    if (!($command instanceof UsersNameCommand
+      || $command instanceof UsersAddCommand
+    ))
     {
-      throw new UnexpectedTypeException($command, UsersNameCommand::class);
+      throw new UnexpectedTypeException(
+        $command, 
+        UsersNameCommand::class . ' or ' . UsersAddCommand::class
+      );
     }
 
-    if (!isset($command->name))
+    if (empty($command->name))
     {
       return;
     }
@@ -46,7 +54,7 @@ class UniqueUserNameValidator extends ConstraintValidator
 
     if (!$is_unique)
     {
-      $this->context->buildViolation('users_name_edit.name_not_unique')
+      $this->context->buildViolation('users.name_not_unique')
         ->atPath('name')
         ->addViolation();
       return;

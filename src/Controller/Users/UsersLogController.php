@@ -3,6 +3,7 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAccountLimitsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAccountLimitsType;
 use App\Repository\AccountRepository;
 use App\Repository\UserLogRepository;
@@ -11,7 +12,6 @@ use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -19,7 +19,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersLogController extends AbstractController
+class UsersLogController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -135,19 +135,6 @@ class UsersLogController extends AbstractController
           $min_limit_action = 'add';
         }
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_limits_edit.flash.success.min',
-            'params'  => [
-              'action'  => $min_limit_action,
-              'currency'  => $currency,
-              'code'  => $user['code'],
-              'old_min_limit' => $min_limit,
-              'new_min_limit' => $command->min_limit,
-            ],
-          ]
-        );
       }
 
       if ($command->max_limit !== $max_limit
@@ -172,33 +159,6 @@ class UsersLogController extends AbstractController
           $max_limit_action = 'add';
         }
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_limits_edit.flash.success.max',
-            'params'  => [
-              'action'  => $max_limit_action,
-              'currency'  => $currency,
-              'code'  => $user['code'],
-              'old_max_limit' => $max_limit,
-              'new_max_limit' => $command->max_limit,
-            ],
-          ]
-        );
-      }
-
-      if ($changed)
-      {
-////
-      }
-      else
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
-        );
       }
 
       if ($is_self)

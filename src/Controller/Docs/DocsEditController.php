@@ -3,8 +3,8 @@
 namespace App\Controller\Docs;
 
 use App\Command\Docs\DocsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Docs\DocsEditType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\DocRepository;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class DocsEditController extends AbstractController
+class DocsEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -73,20 +73,23 @@ class DocsEditController extends AbstractController
       $command->map_name = $doc_map['name'];
     }
 
+    $org_command = clone $command;
+
     $form_options = ['validation_groups' => ['edit']];
 
-    $form = $this->createForm(DocsEditType::class,
-      $command, $form_options);
+    $form = $this->createForm(
+      type: DocsEditType::class,
+      data: $command, 
+      options: $form_options,
+    );
     $form->handleRequest($request);
 
     if ($form->isSubmitted()
       && $form->isValid())
     {
-      $name = $command->name;
+      $name = $command->name ?? null;
       $map_name = $command->map_name;
       $access = $command->access;
-
-      $alert_success_msg = [];
 
       $update = [
         'access'    => $access,
@@ -119,7 +122,11 @@ class DocsEditController extends AbstractController
             user_id: $su->id(),
             schema: $pp->schema_o(),
           );
-          $alert_success_msg[] = 'Nieuwe map "' . $map_name . '" gecreëerd.';
+
+          $this->add_flash_success(
+            key: 'docs_map_add_success',
+            name: $map_name,
+          );
         }
 
         if ($map_doc_count === 1 && $map_id !== $doc['map_id'])
@@ -145,23 +152,40 @@ class DocsEditController extends AbstractController
         && isset($doc_map['name'])
       )
       {
-        $alert_success_msg[] = 'Map "' . $doc_map['name'] . '" bevatte geen items meer en werd automatisch gewist.';
         $doc_repository->del_map(
           map_id: $doc['map_id'],
           schema: $pp->schema_o(),
         );
+
+        $this->add_flash_success(
+          key: 'docs_map_del_success',
+          name: $doc_map['name'],
+        );
       }
 
-      $alert_success_msg[] = 'Document aangepast.';
+      $doc_name = $name ?? $doc['original_filename'];
 
-      foreach ($alert_success_msg as $success)
+      if ($org_command == $command)
       {
-        $this->addFlash('success', $success);
+        $this->add_flash_warning(
+          key: 'docs_edit_warning',
+          name: $doc_name,
+        );
+      }
+      else
+      {
+        $this->add_flash_success(
+          key: 'docs_edit_success',
+          name: $doc_name,
+        );
       }
 
       if (!isset($update['map_id']))
       {
-          return $this->redirectToRoute('docs', $pp->ary());
+        return $this->redirectToRoute(
+          route: 'docs', 
+          parameters: $pp->ary(),
+        );
       }
 
       return $this->redirectToRoute('docs_map', [

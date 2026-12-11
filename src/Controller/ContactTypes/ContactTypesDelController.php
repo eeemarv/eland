@@ -3,6 +3,7 @@
 namespace App\Controller\ContactTypes;
 
 use App\Command\ContactTypes\ContactTypesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\ContactTypes\ContactTypesDelType;
 use App\Repository\ContactRepository;
 use App\Routing\AccessLevel;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class ContactTypesDelController extends AbstractController
+class ContactTypesDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -75,17 +76,15 @@ class ContactTypesDelController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'contact_types_del.flash.success',
-          'params'  => [
-            'name'  => $command->name,
-          ]
-        ] ,
+      $this->add_flash_success(
+        key: 'contact_types_del_success',
+        name: $command->name,
       );
 
-      return $this->redirectToRoute('contact_types', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'contact_types', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('contact_types/contact_types_del.html.twig', [

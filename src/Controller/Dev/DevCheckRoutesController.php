@@ -2,6 +2,7 @@
 
 namespace App\Controller\Dev;
 
+use App\Controller\BaseController;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\RouterInterface;
  */
 
 #[AsController]
-class DevCheckRoutesController extends AbstractController
+class DevCheckRoutesController extends BaseController
 {
   #[Route(
     path: '/_dev/check-routes',

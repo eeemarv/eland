@@ -2,10 +2,10 @@
 
 namespace App\Controller\Users;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Command\Users\UsersMailContactCommand;
+use App\Controller\BaseController;
 use App\Email\UserPrivate\Copy\EmailUserPrivateCopyMessage;
 use App\Email\UserPrivate\Message\EmailUserPrivateMessageMessage;
 use App\Form\Type\MailContact\MailContactType;
@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsController]
-class UsersShowController extends AbstractController
+class UsersShowController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -192,14 +192,9 @@ class UsersShowController extends AbstractController
         $bus->dispatch($m_copy);
       }
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'mail_contact.flash.success',
-          'params'  => [
-            'user'  => $user['name'],
-          ]
-        ],
+      $this->add_flash_success(
+        key: 'mail_contact_success',
+        name: $user['name'],
       );
 
       return $this->redirectToRoute('users_show', [

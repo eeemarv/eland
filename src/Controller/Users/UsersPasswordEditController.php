@@ -3,6 +3,7 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersPasswordEditCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersPasswordEditType;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
@@ -12,14 +13,13 @@ use App\Security\User;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\UserCacheService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 
 #[AsController]
-class UsersPasswordEditController extends AbstractController
+class UsersPasswordEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -97,15 +97,10 @@ class UsersPasswordEditController extends AbstractController
         schema: $pp->schema(),
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_password_edit.flash.success',
-          'params'  => [
-            'self'  => $_is_self ? 'yes' : 'no',
-            'user'  => $user['name'],
-          ]
-        ],
+      $this->add_flash_success(
+        key: 'users_password_edit_success',
+        is_self: $_is_self,
+        name: $user['name'],
       );
 
       if ($_is_self)

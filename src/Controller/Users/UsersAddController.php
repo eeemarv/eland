@@ -3,23 +3,21 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAddCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAddType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersAddController extends AbstractController
+class UsersAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -32,16 +30,13 @@ class UsersAddController extends AbstractController
 
   public function __invoke(
     Request $request,
-    UserCacheService $user_cache_service,
     UserRepository $user_repository,
     UserLogRepository $user_log_repository,
-    ConfigService $config_service,
     PageParamsService $pp,
     SessionUserService $su,
   ): Response 
   {
     $command = new UsersAddCommand();
-    $old_data = (array) $command;
     $form_options = [
       'log_comment_enabled' => true,
     ];
@@ -71,7 +66,6 @@ class UsersAddController extends AbstractController
 
       $user_log_repository->insert(
         user_id: $user_id,
-        old_data: $old_data,
         new_data: (array) $command,
         comment: $log_comment,
         created_by: $su->id() ?: null,
@@ -79,14 +73,11 @@ class UsersAddController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_add.flash.success',
-          'params' => [
-            'user' => $command->name,
-            'email' => $command->email,
-          ]
+      $this->add_flash_success(
+        key:'users_add_success',
+        name: $command->name,
+        params: [
+          'email' => $command->email,
         ],
       );
 

@@ -2,12 +2,12 @@
 
 namespace App\Controller\Export;
 
+use App\Controller\BaseController;
 use App\Repository\SchemaRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Psr\Log\LoggerInterface;
@@ -20,7 +20,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
 #[AsController]
-class ExportController extends AbstractController
+class ExportController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -48,6 +48,7 @@ class ExportController extends AbstractController
     $table_ary = $schema_repository->get_tables(
       schema: $pp->schema_o(),
     );
+
     $builder = $this->createFormBuilder(null, [
       'form_token_prevent_double' => false,
     ]);

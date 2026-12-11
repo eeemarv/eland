@@ -3,8 +3,8 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumPostCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumPostDelType;
-use App\Render\AccountRender;
 use App\Repository\ForumRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -12,13 +12,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumDelPostController extends AbstractController
+class ForumDelPostController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -33,7 +32,6 @@ class ForumDelPostController extends AbstractController
     Request $request,
     int $id,
     ForumRepository $forum_repository,
-    AccountRender $account_render,
     PageParamsService $pp,
     SessionUserService $su,
     ItemAccessService $item_access_service,
@@ -81,7 +79,9 @@ class ForumDelPostController extends AbstractController
 
     if ($first_post_id === $id)
     {
-      throw $this->createAccessDeniedException('Wrong route for this action.');
+      throw $this->createAccessDeniedException(
+        'Wrong route for this action.'
+      );
     }
 
     $command = new ForumPostCommand();
@@ -102,17 +102,19 @@ class ForumDelPostController extends AbstractController
       );
 
       $topic_subject = $forum_topic['subject'];
-      $account_str = $account_render->str($forum_post['user_id'], $pp->schema());
 
-      $alert_msg = $su->is_owner($forum_post['user_id']) ? 'Je post' : 'De post van ' . $account_str;
-      $alert_msg .= ' in topic "' . $topic_subject . '" werd gewist.';
+      $this->add_flash_success(
+        key: 'forum_del_post_success',
+        name: $topic_subject,
+      );
 
-      $this->addFlash('success', $alert_msg);
-
-      return $this->redirectToRoute('forum_topic', [
-        ...$pp->ary(),
-        'id' => $forum_topic['id'],
-      ]);
+      return $this->redirectToRoute(
+        route: 'forum_topic', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $forum_topic['id'],
+        ],
+      );
     }
 
     return $this->render('forum/forum_del_post.html.twig', [

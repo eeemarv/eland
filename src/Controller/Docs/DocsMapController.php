@@ -2,8 +2,8 @@
 
 namespace App\Controller\Docs;
 
+use App\Controller\BaseController;
 use App\Form\Type\Filter\QTextSearchFilterType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\DocRepository;
 use App\Routing\AccessLevel;
@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class DocsMapController extends AbstractController
+class DocsMapController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,

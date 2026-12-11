@@ -34,6 +34,7 @@ data-csv-filename-value="mollie"
 {%- endblock csv_download_btn -%}
 
 {%- block assets_add -%}
+{#}
   {{- parent() -}}
   {{- assets_add([
     'codemirror',
@@ -41,6 +42,7 @@ data-csv-filename-value="mollie"
     'summernote_email.js',
     'datepicker'
   ]) -}}
+{#}
 {%- endblock assets_add -%}
 
 {%- set admin_heading = true -%}

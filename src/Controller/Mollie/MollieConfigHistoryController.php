@@ -2,17 +2,17 @@
 
 namespace App\Controller\Mollie;
 
+use App\Controller\BaseController;
 use App\Repository\SecretRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MollieConfigHistoryController extends AbstractController
+class MollieConfigHistoryController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

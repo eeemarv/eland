@@ -1,6 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
 import autocomplete from 'autocompleter';
 
+let fetchQueueChain = Promise.resolve();
+
 export default class extends Controller {
   static values = {
     url: String // data-autocomplete-url-value
@@ -10,9 +12,32 @@ export default class extends Controller {
     // Disable browser native autocomplete to prevent overlapping suggestions
     this.element.setAttribute('autocomplete', 'off');
 
+    // Defer fetch
+    if (document.readyState !== 'complete') {
+      await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+    }
+
     this.opened = false;
-    const response = await fetch(this.urlValue);
-    this.items = await response.json();
+
+    fetchQueueChain = fetchQueueChain.then(async () => {
+
+      try {
+        const response = await fetch(this.urlValue, {
+          headers: { 'Accept': 'application/json' },
+          method: "GET",
+        });
+        if (!response.ok){
+          throw new Error(`HTTP ${response.status} for ${this.urlValue}`); 
+        }     
+
+        this.items = await response.json();      
+      } catch (e) {
+        console.error('autocomplete: fetch failed', e);
+        this.resp = [];      
+      }
+    });
+
+    await fetchQueueChain;
 
     this.initAutocomplete();
   }

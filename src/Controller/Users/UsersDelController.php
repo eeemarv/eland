@@ -3,10 +3,10 @@
 namespace App\Controller\Users;
 
 use App\Cnst\BulkCnst;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Cnst\StatusCnst;
+use App\Controller\BaseController;
 use App\Render\AccountRender;
 use App\Render\LinkRender;
 use App\Routing\AccessLevel;
@@ -23,7 +23,7 @@ use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersDelController extends AbstractController
+class UsersDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

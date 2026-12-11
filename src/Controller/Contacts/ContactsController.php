@@ -4,9 +4,9 @@ namespace App\Controller\Contacts;
 
 use App\Command\Contacts\ContactsBulkAccessCommand;
 use App\Command\Contacts\ContactsFilterCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Contacts\ContactsBulkAccessType;
 use App\Form\Type\Contacts\ContactsFilterType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\ContactRepository;
@@ -18,7 +18,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactsController extends AbstractController
+class ContactsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -113,27 +113,17 @@ class ContactsController extends AbstractController
 
       if ($change_count)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'contacts.bulk.access.flash.success',
-            'params'  => [
-              'count' => $change_count,
-            ],
-          ],
+        $this->add_flash_success(
+          key: 'contacts_bulk_access_success',
+          count: $change_count,
         );
       }
 
       if ($no_change_count)
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'contacts.bulk.access.flash.warning',
-            'params' => [
-              'count' => $no_change_count,
-            ]
-          ],
+        $this->add_flash_warning(
+          key: 'contacts_bulk_access_warning',
+          count: $no_change_count,
         );
       }
 

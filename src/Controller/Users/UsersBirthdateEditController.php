@@ -3,12 +3,12 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersBirthdateCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersBirthdateType;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersBirthdateEditController extends AbstractController
+class UsersBirthdateEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -90,11 +90,10 @@ class UsersBirthdateEditController extends AbstractController
     {
       if ($command->birthdate === $user['birthdate'])
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'flash.no_change',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       }
       else
@@ -103,15 +102,10 @@ class UsersBirthdateEditController extends AbstractController
           'birthdate'    => $command->birthdate,
         ], $id, $pp->schema());
 
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'users_birthdate_edit.flash.success',
-            'params'  => [
-              'self'  => $_is_self ? 'yes' : 'no',
-              'user'  => $user['name'],
-            ]
-          ]
+        $this->add_flash_warning(
+          key: 'users_birthdate_edit_success',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       }
 

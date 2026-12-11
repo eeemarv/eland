@@ -2,19 +2,19 @@
 
 namespace App\Controller\Calendar;
 
+use App\Controller\BaseController;
 use App\Render\AccountRender;
 use App\Render\LinkRender;
 use App\Service\ConfigService;
 use App\Service\DateFormatService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CalendarMonthController extends AbstractController
+class CalendarMonthController extends BaseController
 {
     public function __invoke(
         int $year,

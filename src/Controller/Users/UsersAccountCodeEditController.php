@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAccountCodeCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAccountCodeType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -18,7 +18,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersAccountCodeEditController extends AbstractController
+class UsersAccountCodeEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -130,6 +130,7 @@ class UsersAccountCodeEditController extends AbstractController
 
     $form_options = [
       'log_comment_enabled' => true,
+      'ignore_code' => $user['code'],
     ];
 
     $command = new UsersAccountCodeCommand();
@@ -138,7 +139,7 @@ class UsersAccountCodeEditController extends AbstractController
 
     $command->user_id = $id;
     $command->code = $user['code'];
-    $old_data = (array) $command;
+    $org_command = clone $command;
 
     $form = $this->createForm(
       type: UsersAccountCodeType::class,
@@ -155,14 +156,15 @@ class UsersAccountCodeEditController extends AbstractController
     {
       $log_comment = $form->get('log_comment')->getData();
 
-      if ($command->code === $user['code']) {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+      if ($org_command == $command) 
+      {
+        $this->add_flash_warning(
+          key: 'users_account_code_edit_warning',
+          mode: $_mode,
         );
-      } else {
+      } 
+      else 
+      {
         $user_repository->set_code(
           id: $id,
           code: $command->code,
@@ -176,7 +178,7 @@ class UsersAccountCodeEditController extends AbstractController
 
         $user_log_repository->insert(
           user_id: $id,
-          old_data: $old_data,
+          old_data: (array) $org_command,
           new_data: (array) $command,
           comment: $log_comment,
           created_by: $su->id() ?: null,
@@ -184,17 +186,12 @@ class UsersAccountCodeEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_account_code_edit.flash.success',
-            'params' => [
-              'old_code' => $user['code'],
-              'new_code' => $command->code,
-              'code' => $command->code,
-              'mode' => $_mode,
-            ]
-          ],
+        $this->add_flash_success(
+          key: 'users_account_code_edit_success',
+          old_value: $org_command->code,
+          new_value: $command->code,
+          value: $command->code,
+          mode: $_mode,
         );
       }
 

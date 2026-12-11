@@ -2,9 +2,9 @@
 
 namespace App\Controller\RegisterForm;
 
+use App\Controller\BaseController;
 use App\Email\RegisterForm\Admin\EmailRegisterFormAdminMessage;
 use App\Email\RegisterForm\Confirm\EmailRegisterFormConfirmMessage;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\EmailSentRepository;
 use App\Routing\AccessLevel;
@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class RegisterFormConfirmController extends AbstractController
+class RegisterFormConfirmController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

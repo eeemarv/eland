@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigNotificationsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigNotificationsType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\EventListener\StopWorkerOnRestartSignalListener;
 
 #[AsController]
-class ConfigNotificationsController extends AbstractController
+class ConfigNotificationsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -83,20 +83,14 @@ class ConfigNotificationsController extends AbstractController
         $cache_rws->save($cache_item);
         error_log('Restart workers signal sent');
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_notifications.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_notifications_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_notifications_warning',
         );
       }
 

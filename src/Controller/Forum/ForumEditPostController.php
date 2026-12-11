@@ -3,8 +3,8 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumPostCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumPostType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\ForumRepository;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumEditPostController extends AbstractController
+class ForumEditPostController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -64,12 +64,16 @@ class ForumEditPostController extends AbstractController
 
     if (!$item_access_service->is_visible($forum_topic['access']))
     {
-      throw $this->createAccessDeniedException('Access denied for forum topic ' . $forum_topic['id']);
+      throw $this->createAccessDeniedException(
+        'Access denied for forum topic ' . $forum_topic['id']
+      );
     }
 
     if (!($pp->is_admin() || $su->is_owner($forum_post['user_id'])))
     {
-      throw $this->createAccessDeniedException('No rights for this action.');
+      throw $this->createAccessDeniedException(
+        'No rights for this action.'
+      );
     }
 
     $first_post_id = $forum_repository->get_first_post(
@@ -79,11 +83,15 @@ class ForumEditPostController extends AbstractController
 
     if ($first_post_id === $id)
     {
-      throw $this->createAccessDeniedException('Verkeerde route om eerste post aan te passen');
+      throw $this->createAccessDeniedException(
+        'Verkeerde route om eerste post aan te passen'
+      );
     }
 
     $command = new ForumPostCommand();
     $command->content = $forum_post['content'];
+
+    $org_command = clone $command;
 
     $form_options = [
       'validation_groups' => ['edit'],
@@ -101,18 +109,34 @@ class ForumEditPostController extends AbstractController
     {
       $content = $command->content;
 
-      $forum_repository->update_post(
-        post_id: $id,
-        content: $content,
-        schema: $pp->schema_o(),
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'forum_edit_post_warning',
+          name: $forum_topic['subject'],
+        );      
+      }
+      else
+      {
+        $forum_repository->update_post(
+          post_id: $id,
+          content: $content,
+          schema: $pp->schema_o(),
+        );
+
+        $this->add_flash_success(
+          key: 'forum_edit_post_success',
+          name: $forum_topic['subject'],
+        );        
+      }
+
+      return $this->redirectToRoute(
+        route: 'forum_topic', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $forum_topic['id'],
+        ],
       );
-
-      $this->addFlash('success', 'Reactie aangepast.');
-
-      return $this->redirectToRoute('forum_topic', [
-        ...$pp->ary(),
-        'id' => $forum_topic['id'],
-      ]);
     }
 
     return $this->render('forum/forum_edit_post.html.twig', [

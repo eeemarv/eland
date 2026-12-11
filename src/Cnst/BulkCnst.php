@@ -2,72 +2,8 @@
 
 namespace App\Cnst;
 
-use App\Cnst\RoleCnst;
-use App\Cnst\StatusCnst;
-
 class BulkCnst
 {
-  const MOLLIE_TPL_VARS = [
-    'naam' 					=> 'name',
-    'account_code'	=> 'code',
-    'bedrag'        => 'amount',
-    'omschrijving'  => 'description',
-  ];
-
-  const USER_TPL_VARS = [
-    'naam' 					=> 'name',
-    'account_code'			=> 'code',
-  ];
-
-  const USER_TABS = [
-    'full_name_access'	=> [
-      'lbl'			=> 'Zichtbaarheid Volledige Naam',
-      'string'        => true,
-      'item_access'	=> true,
-    ],
-    'comments'			=> [
-      'lbl'		=> 'Commentaar',
-      'type'		=> 'text',
-      'string'	=> true,
-      'fa'		=> 'comment-o',
-    ],
-    'role'		=> [
-      'lbl'		=> 'Rechten',
-      'options'	=> RoleCnst::LABEL_ARY,
-      'string'	=> true,
-      'fa'		=> 'hand-paper-o',
-    ],
-    'status'			=> [
-      'lbl'		=> 'Status',
-      'options'	=> StatusCnst::LABEL_ARY,
-      'fa'		=> 'star-o',
-    ],
-    'admin_comments'		=> [
-      'lbl'		=> 'Commentaar van de Admin',
-      'type'		=> 'text',
-      'string'	=> true,
-      'fa'		=> 'comment-o',
-    ],
-    'min_limit'			=> [
-      'lbl'		=> 'Minimum Account Limiet',
-      'explain'   => 'Tip: laat het veld leeg om de minimum limiet te wissen.
-          Bij accounts zonder individuele minimum limiet is de minimum systeemslimiet van toepassing (wanneer ingesteld).',
-      'type'		=> 'number',
-      'fa'		=> 'arrow-down',
-    ],
-    'max_limit'			=> [
-      'lbl'		=> 'Maximum Account Limiet',
-      'explain'   => 'Tip: laat het veld leeg om de maximum limiet te wissen.
-          Bij accounts zonder individuele maximum limiet is de maximum systeems limiet van toepassing (wanneer ingesteld).',
-      'type'		=> 'number',
-      'fa'		=> 'arrow-up',
-    ],
-    'periodic_overview_en'		=> [
-      'lbl'	    => 'Periodieke Overzichts E-mail (aan/uit)',
-      'type'	    => 'checkbox',
-    ],
-  ];
-
   const TPL_CHECKBOX_ITEM = <<<'TPL'
   <span>
   <label for="sel[%id%]">
@@ -84,12 +20,6 @@ class BulkCnst
   %label%
   </label>
   </span>
-  TPL;
-
-  const TPL_INLINE_NUMBER_INPUT = <<<'TPL'
-  <input type="number" name="%name%"
-  id="%name%" class="sm-size"
-  value="%value%"%attr%>
   TPL;
 
   const TPL_INPUT_FA =  <<<'TPL'

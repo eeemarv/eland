@@ -2,15 +2,15 @@
 
 namespace App\Controller\RegisterForm;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class RegisterFormLinkSentController extends AbstractController
+class RegisterFormLinkSentController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

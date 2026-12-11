@@ -3,9 +3,9 @@
 namespace App\Controller\Index;
 
 use App\Command\Index\IndexContactFormCommand;
+use App\Controller\BaseController;
 use App\Email\Index\ContactConfirm\EmailIndexContactConfirmMessage;
 use App\Form\Type\Index\IndexContactFormType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -14,7 +14,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
-class IndexContactController extends AbstractController
+class IndexContactController extends BaseController
 {
   #[Route(
     path: '/contact',
@@ -58,7 +58,10 @@ class IndexContactController extends AbstractController
       $bus->dispatch($m_confirm);
 
       $this->addFlash('content', 'link_sent');
-      return $this->redirectToRoute('index_contact_link_sent');
+
+      return $this->redirectToRoute(
+        route: 'index_contact_link_sent',
+      );
     }
 
     return $this->render('index/contact.html.twig', [

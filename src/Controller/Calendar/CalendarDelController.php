@@ -2,19 +2,19 @@
 
 namespace App\Controller\Calendar;
 
+use App\Controller\BaseController;
 use App\Render\LinkRender;
 use App\Service\ConfigService;
 use App\Service\FormTokenService;
 use App\Service\PageParamsService;
 use App\Service\VarRouteService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CalendarDelController extends AbstractController
+class CalendarDelController extends BaseController
 {
     public function __invoke(
         Request $request,

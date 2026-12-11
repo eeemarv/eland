@@ -23,10 +23,10 @@
 {%- block btn_view -%}
 {%- if config_bool('messages.view.list.enabled') -%}
   <div class="btn-group ml-5p" role="group">
-    <a href="{{- path('messages', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == messages_view %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
+    <a href="{{- path('messages', all_params|merge({'view': 'list'})) -}}" class="btn btn-default{%- if 'list' == 'messages'|view_param %} active{%- endif -%}" title="{{- 'view.list'|trans -}}">
       <twig:ux:icon name="lucide:list"/>
     </a>
-    <a href="{{- path('messages', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == messages_view %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
+    <a href="{{- path('messages', all_params|merge({'view': 'extended'})) -}}" class="btn btn-default{%- if 'extended' == 'messages'|view_param %} active{%- endif -%}" title="{{- 'view.extended'|trans -}}">
       <twig:ux:icon name="lucide:rows-2"/>
     </a>
   </div>

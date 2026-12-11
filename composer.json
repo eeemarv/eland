@@ -70,13 +70,12 @@
 		"symfony/security-bundle": "*",
 		"symfony/security-csrf": "*",
 		"symfony/serializer": "*",
-		"symfony/stimulus-bundle": "^2.32",
+		"symfony/stimulus-bundle": "^3.5",
 		"symfony/stopwatch": "*",
 		"symfony/translation": "*",
 		"symfony/twig-bridge": "*",
 		"symfony/twig-bundle": "*",
 		"symfony/uid": "*",
-		"symfony/ux-dropzone": "^2",
 		"symfony/ux-icons": "^2.31",
 		"symfony/ux-twig-component": "^2.31",
 		"symfony/validator": "*",
@@ -88,7 +87,8 @@
 		"twig/extra-bundle": "^3.10",
 		"twig/inky-extra": "^3.5",
 		"twig/markdown-extra": "^3.5",
-		"twig/twig": "^3"
+		"twig/twig": "^3",
+		"ueberdosis/tiptap-php": "^2.2"
 	},
 
   "require-dev": {
@@ -153,7 +153,7 @@
   "extra": {
     "symfony": {
 			"allow-contrib": false,
-			"require": "8.1.*"
+			"require": "8.2.*"
 		}
   }
 }

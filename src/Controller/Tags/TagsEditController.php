@@ -3,8 +3,8 @@
 namespace App\Controller\Tags;
 
 use App\Command\Tags\TagsDefCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Tags\TagsDefType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\TagRepository;
@@ -16,7 +16,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TagsEditController extends AbstractController
+class TagsEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -57,13 +57,14 @@ class TagsEditController extends AbstractController
     $command->txt_color = $tag['txt_color'];
     $command->bg_color = $tag['bg_color'];
     $command->description = $tag['description'];
+    $org_command = clone $command;
 
     $form = $this->createForm(
       type: TagsDefType::class,
       data: $command,
       options: [
         'tag_type'  => $_module,
-        'txt_omit'  => $tag['txt'],
+        'ignore_txt'  => $tag['txt'],
       ],
     );
     $form->handleRequest($request);
@@ -75,13 +76,22 @@ class TagsEditController extends AbstractController
       $txt_color = $command->txt_color;
       $bg_color = $command->bg_color;
       $description = $command->description;
+    
+      $tag = $this->renderView('component/tag.html.twig', [
+        'tag' => $command,
+      ]);
 
-      $changed = $txt !== $tag['txt']
-        || $txt_color !== $tag['txt_color']
-        || $bg_color !== $tag['bg_color']
-        || $description !== $tag['description'];
-
-      if ($changed)
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'tags_edit_warning',
+          is_raw: true,
+          params: [
+            'tag' => $tag,
+          ],
+        );
+      } 
+      else
       {
         $tag_repository->update(
           id: $id,
@@ -93,30 +103,14 @@ class TagsEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $tag = $this->renderView('component/tag.html.twig', [
-          'tag' => $command,
-        ]);
-
-        $this->addFlash(
-          type:'success',
-          message: [
-            'key' => 'tags.edit.flash.success',
-            'params'  => [
-              'tag' => $tag,
-            ],
-            'is_raw' => true,
+        $this->add_flash_success(
+          key: 'tags_edit_success',
+          is_raw: true,
+          params: [
+            'tag' => $tag,
           ],
         );
       } 
-      else
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
-        );
-      }
 
       return $this->redirectToRoute(
         route: $_module . '_tags', 

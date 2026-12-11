@@ -3,8 +3,8 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumTopicCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumTopicDelType;
-use App\Render\AccountRender;
 use App\Repository\ForumRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -12,13 +12,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumDelTopicController extends AbstractController
+class ForumDelTopicController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -34,7 +33,6 @@ class ForumDelTopicController extends AbstractController
     int $id,
     ForumRepository $forum_repository,
     ItemAccessService $item_access_service,
-    AccountRender $account_render,
     PageParamsService $pp,
     SessionUserService $su,
   ):Response
@@ -54,12 +52,16 @@ class ForumDelTopicController extends AbstractController
 
     if (!$item_access_service->is_visible($forum_topic['access']))
     {
-      throw $this->createAccessDeniedException('Access denied (1) for forum topic with id ' . $id);
+      throw $this->createAccessDeniedException(
+        'Access denied (1) for forum topic with id ' . $id
+      );
     }
 
     if (!($su->is_owner($forum_topic['user_id']) || $pp->is_admin()))
     {
-      throw $this->createAccessDeniedException('Access Denied (2) for forum topic with id ' . $id);
+      throw $this->createAccessDeniedException(
+        'Access Denied (2) for forum topic with id ' . $id
+      );
     }
 
     $forum_post = $forum_repository->get_first_post(
@@ -69,7 +71,9 @@ class ForumDelTopicController extends AbstractController
 
     if (!($su->is_owner($forum_post['user_id']) || $pp->is_admin()))
     {
-      throw $this->createAccessDeniedException('Access denied (3) forum forum post');
+      throw $this->createAccessDeniedException(
+        'Access denied (3) forum forum post'
+      );
     }
 
     $command = new ForumTopicCommand();
@@ -99,18 +103,16 @@ class ForumDelTopicController extends AbstractController
       );
 
       $topic_subject = $forum_topic['subject'];
-      $account_str = $account_render->str($forum_topic['user_id'], $pp->schema());
 
-      if ($su->is_owner($forum_topic['user_id']))
-      {
-        $this->addFlash('success', 'Je forum onderwerp "' . $topic_subject . '" is verwijderd.');
-      }
-      else
-      {
-        $this->addFlash('success', 'Het forum onderwerp "' . $topic_subject . '" van ' . $account_str . ' is verwijderd.');
-      }
+      $this->add_flash_success(
+        key: 'forum_del_topic_success',
+        name: $topic_subject,
+      );
 
-      return $this->redirectToRoute('forum', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'forum', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('forum/forum_del_topic.html.twig', [

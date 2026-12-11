@@ -3,6 +3,7 @@
 namespace App\Controller\PasswordReset;
 
 use App\Command\PasswordReset\PasswordResetCommand;
+use App\Controller\BaseController;
 use App\Email\PasswordReset\Confirm\EmailPasswordResetConfirmMessage;
 use App\Form\Type\PasswordReset\PasswordResetType;
 use App\Render\AccountRender;
@@ -11,7 +12,6 @@ use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
 
 #[AsController]
-class PasswordResetController extends AbstractController
+class PasswordResetController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

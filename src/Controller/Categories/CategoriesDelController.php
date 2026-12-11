@@ -3,8 +3,8 @@
 namespace App\Controller\Categories;
 
 use App\Command\Categories\CategoriesNameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Categories\CategoriesNameType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\CategoryRepository;
@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 #[AsController]
-class CategoriesDelController extends AbstractController
+class CategoriesDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -74,9 +74,15 @@ class CategoriesDelController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Categorie "' . $category['name'] . '" verwijderd.');
+      $this->add_flash_success(
+        key: 'categories_del_success',
+        name: $category['name'],
+      );
 
-      return $this->redirectToRoute('categories', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'categories', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('categories/categories_del.html.twig', [

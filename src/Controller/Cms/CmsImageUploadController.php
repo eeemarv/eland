@@ -2,12 +2,12 @@
 
 namespace App\Controller\Cms;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\ImageUploadService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CmsImageUploadController extends AbstractController
+class CmsImageUploadController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

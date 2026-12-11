@@ -2,6 +2,7 @@
 
 namespace App\Controller\Forum;
 
+use App\Controller\BaseController;
 use App\Form\Type\Filter\QTextSearchFilterType;
 use App\Repository\ForumRepository;
 use App\Routing\AccessLevel;
@@ -10,13 +11,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumListController extends AbstractController
+class ForumListController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -35,7 +35,6 @@ class ForumListController extends AbstractController
     PageParamsService $pp,
   ):Response
   {
-
     $filter_form = $this->createForm(
       type: QTextSearchFilterType::class,
     );

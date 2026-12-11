@@ -1,10 +1,11 @@
 framework:
-    default_locale: nl
-    translator:
-        default_path: '%kernel.project_dir%/translations'
-        fallbacks:
-            - nl
-            - en
+  default_locale: nl
+  translator:
+    default_path: '%kernel.project_dir%/translations'
+    fallbacks:
+      - nl
+      - en
+
 #        providers:
 #            crowdin:
 #                dsn: '%env(CROWDIN_DSN)%'

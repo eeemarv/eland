@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersRoleCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersRoleType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -18,7 +18,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersRoleEditController extends AbstractController
+class UsersRoleEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -79,12 +79,11 @@ class UsersRoleEditController extends AbstractController
     ) {
       $log_comment = $form->get('log_comment')->getData();
 
-      if ($command->role === $user['role']) {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+      if ($command->role === $user['role']) 
+      {
+        $this->add_flash_warning(
+          key: 'users_role_edit_warning',
+          name: $user['name'],
         );
       } else {
         $user_repository->set_role(
@@ -108,16 +107,11 @@ class UsersRoleEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_role_edit.flash.success',
-            'params' => [
-              'user' => $user['name'],
-              'old_role' => $user['role'],
-              'new_role' => $command->role,
-            ]
-          ],
+        $this->add_flash_success(
+          key: 'users_role_edit_success',
+          name: $user['name'],
+          old_value: $user['role'],
+          new_value: $command->role,
         );
       }
 

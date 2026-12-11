@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersTagsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersTagsType;
 use App\Repository\TagRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersTagsAssignController extends AbstractController
+class UsersTagsAssignController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -113,25 +113,19 @@ class UsersTagsAssignController extends AbstractController
 
       if ($count_changes === 0)
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_tags_assign_warning',
+          is_self: $_is_self,
+          name:  $user['name'],
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_tags_assign.flash.success',
-            'params'  => [
-              'self' => $_is_self ? 'self' : 'other',
-              'count_changes' => $count_changes,
-              'user'  => $user['name'],
-            ],
-          ]
+        $this->add_flash_success(
+          key: 'users_tags_assign_success',
+          is_self: $_is_self,
+          count: $count_changes,
+          name:  $user['name'],
         );
       }
 

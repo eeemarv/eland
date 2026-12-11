@@ -4,6 +4,7 @@ namespace App\Controller\Users;
 
 use App\Command\Users\UsersActivateCommand;
 use App\Command\Users\UsersActiveCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersActivateType;
 use App\Form\Type\Users\UsersActiveType;
 use App\Repository\UserLogRepository;
@@ -11,7 +12,6 @@ use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -20,7 +20,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersActiveEditController extends AbstractController
+class UsersActiveEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -80,11 +80,9 @@ class UsersActiveEditController extends AbstractController
 
       if ($is_active === $user['is_active']) 
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_active_edit_warning',
+          name: $user['name'],
         );
       } 
       else 
@@ -99,7 +97,8 @@ class UsersActiveEditController extends AbstractController
           schema: $pp->schema(),
         );
 
-        if ($send_email) {
+        if ($send_email) 
+        {
           $email_addresses = $user_repository->get_email_addresses(
             user_id: $id,
             schema: $pp->schema_o(),
@@ -115,17 +114,14 @@ class UsersActiveEditController extends AbstractController
           }
         }
 
-
-
-
-
-
         $user_log_repository->insert(
           user_id: $id,
           old_data: [
             'is_active' => $user['is_active'],
           ],
-          new_data: (array) $command,
+          new_data: [
+            'is_active' => $command->is_active,
+          ],
           comment: $log_comment,
           created_by: $su->id() ?: null,
           route: $pp->route(),
@@ -137,27 +133,25 @@ class UsersActiveEditController extends AbstractController
         );
       }
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'users_active_edit.flash.success',
-          'params' => [
-            'user' => $user['name'],
-            'is_active' => $is_active ? 'yes' : 'no',
-          ],
+      $this->add_flash_success(
+        key: 'users_active_edit_success',
+        name: $user['name'],
+        params: [
+          'is_active' => $is_active ? 'yes' : 'no',
         ]
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'flash.email.notification',
-          'params' => [
-            'user' => $user['name'],
+      if ($send_email)
+      {
+
+        $this->add_flash_success(
+          key: 'email_notification',
+          name: $user['name'],
+          params: [
             'sent' => $send_email ? 'yes' : 'no',
           ],
-        ]
-      );
+        );      
+      }
 
       return $this->redirectToRoute(
         route: 'users_show',

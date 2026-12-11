@@ -6,6 +6,7 @@ use App\Command\UsersBulk\UsersBulkAccountLeavingCommand;
 use App\Form\Type\UsersBulk\UsersBulkAccountLeavingType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
+use App\Service\FlashService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\UserCacheService;
@@ -15,8 +16,9 @@ class UsersBulkAccountLeavingFormHandler extends UsersBulkBaseFormHandler
 {
   public function __construct(
     FormFactoryInterface $form_factory,
-    UserRepository $user_repository,
     PageParamsService $pp,
+    FlashService $flash_service,
+    UserRepository $user_repository,    
     private readonly UserLogRepository $user_log_repository,    
     private readonly UserCacheService $user_cache_service,
     private readonly SessionUserService $su,
@@ -24,8 +26,9 @@ class UsersBulkAccountLeavingFormHandler extends UsersBulkBaseFormHandler
   {
     parent::__construct(
       form_factory: $form_factory,
-      user_repository: $user_repository,
       pp: $pp,
+      flash_service: $flash_service,
+      user_repository: $user_repository,      
     );
   }
 
@@ -106,9 +109,9 @@ class UsersBulkAccountLeavingFormHandler extends UsersBulkBaseFormHandler
       }
 
       $this->add_flash_success(
-        key: 'users_list.bulk.leaving.flash.success',
+        key: 'users_bulk_leaving_success',
+        count: count($change_ary),
         params: [
-          'count' => count($change_ary),
           'leaving' => $is_leaving ?  'yes' : 'no',
         ],
       );
@@ -124,10 +127,8 @@ class UsersBulkAccountLeavingFormHandler extends UsersBulkBaseFormHandler
     if (count($no_change_ary))
     {
       $this->add_flash_warning(
-        key: 'users_list.bulk.leaving.flash.warning',
-        params: [
-          'count' => count($no_change_ary),
-        ],
+        key: 'users_bulk_leaving_warning',
+        count: count($no_change_ary),
       );
 
       foreach ($no_change_ary as $uid)

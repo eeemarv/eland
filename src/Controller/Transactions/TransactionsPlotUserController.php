@@ -2,6 +2,7 @@
 
 namespace App\Controller\Transactions;
 
+use App\Controller\BaseController;
 use App\DTO\Schema;
 use App\Render\LinkRender;
 use App\Repository\AccountRepository;
@@ -12,14 +13,13 @@ use App\Service\ConfigService;
 use App\Service\DateFormatService;
 use App\Service\PageParamsService;
 use App\Service\SystemsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
 use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsPlotUserController extends AbstractController
+class TransactionsPlotUserController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,

@@ -7,6 +7,7 @@ use App\Email\UserBulk\Copy\EmailUserBulkCopyMessage;
 use App\Email\UserBulk\Message\EmailUserBulkMessageMessage;
 use App\Form\Type\UsersBulk\UsersBulkEmailType;
 use App\Repository\UserRepository;
+use App\Service\FlashService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -16,16 +17,18 @@ class UsersBulkEmailFormHandler extends UsersBulkBaseFormHandler
 {
   public function __construct(
     FormFactoryInterface $form_factory,
-    UserRepository $user_repository,
     PageParamsService $pp,
+    FlashService $flash_service,
+    UserRepository $user_repository,  
     private readonly SessionUserService $su,
     private readonly MessageBusInterface $bus,
   )
   {
     parent::__construct(
       form_factory: $form_factory,
-      user_repository: $user_repository,
       pp: $pp,
+      flash_service: $flash_service,
+      user_repository: $user_repository,      
     );
   }
 
@@ -48,7 +51,7 @@ class UsersBulkEmailFormHandler extends UsersBulkBaseFormHandler
   {
     $copy = $this->data->copy;
     $subject = $this->data->subject;
-    $json_content = $this->data->json_content;
+    $content = $this->data->content;
     $sent_ary = [];
     $not_sent_ary = [];
 
@@ -89,7 +92,7 @@ class UsersBulkEmailFormHandler extends UsersBulkBaseFormHandler
       }
 
       $this->add_flash_success(
-        key: 'flash.email.sent_to',
+        key: 'email_sent_to',
         params: [
           'count' => count($sent_ary),
         ],
@@ -106,7 +109,7 @@ class UsersBulkEmailFormHandler extends UsersBulkBaseFormHandler
     if (count($not_sent_ary))
     {
       $this->add_flash_warning(
-        key: 'flash.email.not_sent_to',
+        key: 'email_not_sent_to',
         params: [
           'count' => count($not_sent_ary),
         ],

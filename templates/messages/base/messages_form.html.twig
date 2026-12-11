@@ -1,6 +1,8 @@
 {%- extends 'messages/base/messages_base.html.twig' -%}
 
 {%- set cancel_route = 'messages' -%}
-{%- set cancel_route_params = {'view': messages_view} -%}
+{%- set cancel_route_parameters = {
+  'view': 'messages'|view_param,
+} -%}
 
 {%- block content -%}{%- endblock -%}

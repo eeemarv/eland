@@ -3,13 +3,13 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersAdminCommentsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersAdminCommentsType;
 use App\Repository\UserLogRepository;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -18,7 +18,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersAdminCommentsEditController extends AbstractController
+class UsersAdminCommentsEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -103,12 +103,11 @@ class UsersAdminCommentsEditController extends AbstractController
     {
       $log_comment = $form->get('log_comment')->getData();
 
-      if ($command->admin_comments === $user['admin_comments']) {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+      if ($command->admin_comments === $user['admin_comments']) 
+      {
+        $this->add_flash_warning(
+          key: 'users_admin_comments_edit_warning',
+          name: $user['name'],
         );
       } 
       else 
@@ -134,15 +133,10 @@ class UsersAdminCommentsEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_admin_comments_edit.flash.success',
-            'params' => [
-              'self' => $_is_self ? 'yes' : 'no',
-              'user' => $user['name'],
-            ],
-          ]
+        $this->add_flash_success(
+          key: 'users_admin_comments_edit_success',
+          is_self: $_is_self, 
+          name: $user['name'],
         );
       }
 

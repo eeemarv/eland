@@ -3,9 +3,9 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumTopicCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumTopicType;
 use App\Render\AccountRender;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\ForumRepository;
@@ -18,7 +18,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumEditTopicController extends AbstractController
+class ForumEditTopicController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -54,12 +54,16 @@ class ForumEditTopicController extends AbstractController
 
     if (!$item_access_service->is_visible($forum_topic['access']))
     {
-      throw $this->createAccessDeniedException('Access denied (1) for forum topic with id ' . $id);
+      throw $this->createAccessDeniedException(
+        'Access denied (1) for forum topic with id ' . $id
+      );
     }
 
     if (!($su->is_owner($forum_topic['user_id']) || $pp->is_admin()))
     {
-      throw $this->createAccessDeniedException('Access Denied (2) for forum topic with id ' . $id);
+      throw $this->createAccessDeniedException(
+        'Access Denied (2) for forum topic with id ' . $id
+      );
     }
 
     $forum_post = $forum_repository->get_first_post(
@@ -69,7 +73,9 @@ class ForumEditTopicController extends AbstractController
 
     if (!($su->is_owner($forum_post['user_id']) || $pp->is_admin()))
     {
-      throw $this->createAccessDeniedException('Access denied (3) forum forum post');
+      throw $this->createAccessDeniedException(
+        'Access denied (3) forum forum post'
+      );
     }
 
     $command = new ForumTopicCommand;
@@ -77,6 +83,7 @@ class ForumEditTopicController extends AbstractController
     $command->subject = $forum_topic['subject'];
     $command->content = $forum_post['content'];
     $command->access = $forum_topic['access'];
+    $org_command = clone $command;
 
     $form_options = [
       'validation_groups' => ['edit'],
@@ -96,29 +103,36 @@ class ForumEditTopicController extends AbstractController
       $content = $command->content;
       $access = $command->access;
 
-      $forum_repository->update_topic(
-        topic_id: $id,
-        subject: $subject,
-        content: $content,
-        access: $access,
-        schema: $pp->schema_o(),
-      );
-
-      if ($su->is_owner($forum_topic['user_id']))
+      if ($org_command == $command)
       {
-        $this->addFlash('success', 'Je forum onderwerp is aangepast.');
+        $this->add_flash_warning(
+          key: 'forum_edit_topic_warning',
+          name: $subject,
+        );
       }
       else
       {
-        $this->addFlash('success', 'Forum onderwerp van ' .
-          $account_render->get_str($forum_topic['user_id'], $pp->schema()) .
-          ' aangepast.');
+        $forum_repository->update_topic(
+          topic_id: $id,
+          subject: $subject,
+          content: $content,
+          access: $access,
+          schema: $pp->schema_o(),
+        );
+
+        $this->add_flash_success(
+          key: 'forum_edit_topic_success',
+          name: $subject,
+        );
       }
 
-      return $this->redirectToRoute('forum_topic', [
-        ...$pp->ary(),
-        'id' => $id,
-      ]);
+      return $this->redirectToRoute(
+        route: 'forum_topic', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $id,
+        ],
+      );
     }
 
     return $this->render('forum/forum_edit_topic.html.twig', [

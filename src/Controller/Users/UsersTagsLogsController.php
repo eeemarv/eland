@@ -3,6 +3,7 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersTagsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersTagsType;
 use App\Repository\TagRepository;
 use App\Repository\UserRepository;
@@ -10,7 +11,6 @@ use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
 use App\Service\ConfigService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -18,7 +18,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersTagsLogsController extends AbstractController
+class UsersTagsLogsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -82,53 +82,7 @@ class UsersTagsLogsController extends AbstractController
     );
     $form->handleRequest($request);
 
-    if ($form->isSubmitted()
-      && $form->isValid())
-    {
-      $log_comment = $form->get('log_comment')->getData();
-
-      $count_changes = $tag_repository->update_for_user(
-        new_tag_id_ary: $command->tags,
-        user_id: $id,
-        comment: $log_comment,
-        route: $pp->route(),
-        created_by: $su->id() ?: null,
-        schema: $pp->schema_o(),
-      );
-
-      if ($count_changes === 0)
-      {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
-        );
-      }
-      else
-      {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_tags_edit.flash.success',
-            'params'  => [
-              'count_changes' => $count_changes,
-              'user'  => $user['name'],
-            ],
-          ]
-        );
-      }
-
-      return $this->redirectToRoute(
-        route: 'users_show',
-        parameters: [
-          ... $pp->ary(),
-          'id' => $id,
-        ],
-      );
-    }
-
-    return $this->render('users/users_tags_edit.html.twig', [
+    return $this->render('users/users_tags_logs.html.twig', [
       'form'              => $form->createView(),
       'user'              => $user,
       'id'                => $id,

@@ -3,8 +3,8 @@
 namespace App\Controller\News;
 
 use App\Command\News\NewsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\News\NewsType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\NewsRepository;
@@ -15,7 +15,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsEditController extends AbstractController
+class NewsEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -54,6 +54,8 @@ class NewsEditController extends AbstractController
     $command->content = $news_item['content'];
     $command->access = $news_item['access'];
 
+    $org_command = clone $command;
+
     $form_options = [
       'validation_groups' => ['edit'],
     ];
@@ -81,17 +83,30 @@ class NewsEditController extends AbstractController
         $event_at = new \DateTimeImmutable($event_at, $utc);
       }
 
-      $news_repository->update(
-        id: $id,
-        subject: $subject,
-        content: $content,
-        access: $access,
-        location: $location,
-        event_at: $event_at,
-        schema: $pp->schema_o(),
-      );
-
-      $this->addFlash('success', 'Nieuwsbericht aangepast.');
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'news_edit_warning',
+          name: $subject, 
+        );
+      }
+      else
+      {
+        $news_repository->update(
+          id: $id,
+          subject: $subject,
+          content: $content,
+          access: $access,
+          location: $location,
+          event_at: $event_at,
+          schema: $pp->schema_o(),
+        );
+        
+        $this->add_flash_success(
+          key: 'news_edit_success',
+          name: $subject, 
+        );
+      }
 
       return $this->redirectToRoute('news_show', [
         ...$pp->ary(),

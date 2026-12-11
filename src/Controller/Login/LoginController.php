@@ -3,8 +3,8 @@
 namespace App\Controller\Login;
 
 use App\Command\Login\LoginCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Login\LoginType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Render\AccountRender;
@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class LoginController extends AbstractController
+class LoginController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,
@@ -72,11 +72,8 @@ class LoginController extends AbstractController
       {
         $su->set_master_login($pp->schema());
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'login.flash.success_master',
-          ],
+        $this->add_flash_success(
+          key: 'login_success_master',
         );
 
         if ($location)
@@ -89,7 +86,10 @@ class LoginController extends AbstractController
           'role_short'    => 'a',
         ];
 
-        return $this->redirectToRoute($vr->get('default'), $pp_ary);
+        return $this->redirectToRoute(
+          route: $vr->get('default'), 
+          parameters: $pp_ary,
+        );
       }
 
       if (!isset($command->id) || !$command->id)
@@ -142,11 +142,8 @@ class LoginController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'login.flash.success',
-        ],
+      $this->add_flash_success(
+        key: 'login_success',
       );
 
       if ($location)
@@ -176,11 +173,8 @@ class LoginController extends AbstractController
       schema: $pp->schema_o(),
     ))
     {
-      $this->addFlash(
-        type: 'warning',
-        message: [
-          'key' => 'flash.maintenance',
-        ],
+      $this->add_flash_warning(
+        key: 'maintenance',
       );
     }
 

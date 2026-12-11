@@ -3,9 +3,8 @@
 namespace App\Controller\Categories;
 
 use App\Command\Categories\CategoriesListCommand;
-use App\Command\Messages\MessagesCleanupCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Categories\CategoriesListType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\CategoryRepository;
 use App\Routing\AccessLevel;
@@ -16,7 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CategoriesController extends AbstractController
+class CategoriesController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -64,14 +63,21 @@ class CategoriesController extends AbstractController
 
       if ($update_count)
       {
-        $this->addFlash('success', 'Plaatsing categorieën aangepast.');
+        $this->add_flash_success(
+          key: 'categories_success',
+        );
       }
       else
       {
-        $this->addFlash('warning', 'Geen aangepaste plaatsing van categorieën');
+        $this->add_flash_warning(
+          key: 'categories_warning',
+        );
       }
 
-      return $this->redirectToRoute('categories', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'categories', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('categories/categories_list.html.twig', [

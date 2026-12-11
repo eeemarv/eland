@@ -4,7 +4,7 @@
   {{- 'users_account_code_edit.title'|trans({
     'self': is_self ? 'yes' : 'no',
     'mode': mode,
-    'user': mode == 'add' ? username(id) : account(id),
+    'user': (mode == 'add' ? '***' : user.code) ~ ' ' ~ user.name,
   }) -}}
 {%- endblock heading_title -%}
 
@@ -14,3 +14,12 @@
     'addon': ux_icon('lucide:credit-card'),
   }) -}}
 {%- endblock form_a -%}
+
+{%- block form_submit_btn -%}
+  {%- if mode == 'add' -%}
+    {%- include 'form/submit_add_btn.html.twig' -%}
+  {%- else -%}
+    {%- include 'form/submit_edit_btn.html.twig' -%}
+  {%- endif -%}
+{%- endblock form_submit_btn -%}
+

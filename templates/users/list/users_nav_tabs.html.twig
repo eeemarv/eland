@@ -13,7 +13,7 @@
   or user_leaving_pane_en -%}
 <ul class="nav nav-tabs">
   <li{%- if all_params.status == 'active' %} class="active"{%- endif -%}>
-    <a  href="{{- path('users', {}|pp(status: 'active', view: users_view)) -}}">
+    <a  href="{{- path('users', {}|pp(status: 'active', view: 'users'|view_param)) -}}">
       {%- if pp_has_role('admin') -%}
         {{- 'status.active'|trans -}}
       {%- else -%}
@@ -24,7 +24,7 @@
 
   {%- if user_new_pane_en -%}
     <li{%- if all_params.status == 'new' %} class="active"{%- endif -%}>
-      <a  href="{{- path('users', {}|pp(status: 'new', view: users_view)) -}}" class="bg-success">
+      <a  href="{{- path('users', {}|pp(status: 'new', view: 'users'|view_param)) -}}" class="bg-success">
         {{- 'status.new'|trans -}}
       </a>
     </li>
@@ -32,7 +32,7 @@
 
   {%- if user_leaving_pane_en -%}
   <li{%- if all_params.status == 'leaving' %} class="active"{%- endif -%}>
-    <a href="{{- path('users', {}|pp(status: 'leaving', view: users_view)) -}}" class="bg-danger">
+    <a href="{{- path('users', {}|pp(status: 'leaving', view: 'users'|view_param)) -}}" class="bg-danger">
       {{- 'status.leaving'|trans -}}
     </a>
   </li>
@@ -40,7 +40,7 @@
 
   {%- if config_bool('intersystem.enabled') -%}
   <li{%- if all_params.status == 'intersystem' %} class="active"{%- endif -%}>
-    <a href="{{- path('users', {}|pp(status: 'intersystem', view: users_view)) -}}" class="bg-warning">
+    <a href="{{- path('users', {}|pp(status: 'intersystem', view: 'users'|view_param)) -}}" class="bg-warning">
       {{- 'status.intersystem'|trans -}}
     </a>
   </li>
@@ -48,19 +48,19 @@
 
   {%- if pp_has_role('admin') -%}
     <li{%- if all_params.status == 'pre-active' %} class="active"{%- endif -%}>
-      <a  href="{{- path('users', {}|pp(status: 'pre-active', view: users_view)) -}}" class="bg-inactive">
+      <a  href="{{- path('users', {}|pp(status: 'pre-active', view: 'users'|view_param)) -}}" class="bg-inactive">
         {{- 'status.pre_active'|trans -}}
       </a>
     </li>
 
     <li{%- if all_params.status == 'post-active' %} class="active"{%- endif -%}>
-      <a  href="{{- path('users', {}|pp(status: 'post-active', view: users_view)) -}}" class="bg-info">
+      <a  href="{{- path('users', {}|pp(status: 'post-active', view: 'users'|view_param)) -}}" class="bg-info">
         {{- 'status.post_active'|trans -}}
       </a>
     </li>
 
     <li{%- if all_params.status == 'all' %} class="active"{%- endif -%}>
-      <a href="{{- path('users', {}|pp(status: 'all', view: users_view)) -}}">
+      <a href="{{- path('users', {}|pp(status: 'all', view: 'users'|view_param)) -}}">
         {{- 'status.all'|trans -}}
       </a>
     </li>

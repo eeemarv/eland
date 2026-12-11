@@ -3,6 +3,7 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumPostCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumPostType;
 use App\Repository\ForumRepository;
 use App\Routing\AccessLevel;
@@ -12,13 +13,12 @@ use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumTopicController extends AbstractController
+class ForumTopicController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -81,12 +81,18 @@ class ForumTopicController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Reactie toegevoegd.');
+      $this->add_flash_success(
+        key: 'forum_add_post_success',
+        name: $topic['subject'],
+      );
 
-      return $this->redirectToRoute('forum_topic', [
-        ...$pp->ary(),
-        'id' => $id,
-      ]);
+      return $this->redirectToRoute(
+        route: 'forum_topic', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $id,
+        ],
+      );
     }
 
     $posts = $forum_repository->get_topic_posts(

@@ -3,12 +3,12 @@
 namespace App\Controller\Cms;
 
 use App\Command\Cms\CmsEditCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Cms\CmsEditType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class CmsEditController extends AbstractController
+class CmsEditController extends BaseController
 {
   const EMPTY_ARTEFACTS = [
     '<p><br></p>'   => true,
@@ -82,23 +82,43 @@ class CmsEditController extends AbstractController
 
       error_log('SET block ' . $block . ' -- ' . $set);
 
-      $get = $static_content_service->get($sel_role, $sel_route, $block, $pp->schema());
+      $get = $static_content_service->get(
+        role: $sel_role, 
+        route: $sel_route, 
+        page_id: null, 
+        block: $block, 
+        schema: $pp->schema_o(),
+      );
+
       if($get !== $set)
       {
-        $static_content_service->set($sel_role, $sel_route, $block, $set, $su, $pp->schema());
+        $static_content_service->set(
+          role: $sel_role, 
+          route: $sel_route, 
+          page_id: null,
+          block: $block, 
+          content: $set, 
+          edit_by: $su->id() ?: null, 
+          schema: $pp->schema_o(),
+        );
+
         $count_updated++;
       }
     }
 
-    $this->addFlash(
-      type: 'success',
-      message: [
-        'key' => 'cms_edit.flash.success',
-        'params'  => [
-          'count' => $count_updated,
-        ],
-      ],
-    );
+    if ($count_updated)
+    {
+      $this->add_flash_success(
+        key: 'cms_edit_success',
+        count: $count_updated,
+      );      
+    }
+    else
+    {
+      $this->add_flash_warning(
+        key: 'cms_edit_warning',
+      );      
+    }
 
     return $this->redirectToRoute($route, $all_params);
   }

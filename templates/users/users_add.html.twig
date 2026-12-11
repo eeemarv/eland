@@ -1,5 +1,21 @@
-{%- extends 'users/base/users_edit_form.html.twig' -%}
+{%- extends 'users/base/users_form.html.twig' -%}
 
 {%- block heading_title -%}
   {{- 'users_add.title'|trans -}}
 {%- endblock heading_title -%}
+
+{%- block form_a -%}
+  {{- form_row(form.name, {
+    'label': 'label.username',
+    'addon': ux_icon('lucide:user'),
+  }) -}}
+
+  {{- form_row(form.email, {
+    'label': 'label.email',
+    'addon': ux_icon('lucide:mail'),
+  }) -}}
+{%- endblock form_a -%}
+
+{%- block form_submit_btn -%}
+  {%- include 'form/submit_add_btn.html.twig' -%}
+{%- endblock form_submit_btn -%}

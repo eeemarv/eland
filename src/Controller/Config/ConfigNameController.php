@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigNameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigNameType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigNameController extends AbstractController
+class ConfigNameController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -58,21 +58,15 @@ class ConfigNameController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_name.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_name_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
-        );
+        $this->add_flash_warning(
+          key: 'config_name_warning',
+        );        
       }
 
       return $this->redirectToRoute(

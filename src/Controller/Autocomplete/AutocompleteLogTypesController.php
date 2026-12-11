@@ -2,18 +2,18 @@
 
 namespace App\Controller\Autocomplete;
 
+use App\Controller\BaseController;
 use App\Repository\LogRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class AutocompleteLogTypesController extends AbstractController
+class AutocompleteLogTypesController extends BaseController
 {
   use EtagJsonResponseTrait;
 

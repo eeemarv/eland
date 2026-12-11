@@ -3,12 +3,12 @@
 namespace App\Controller\Mollie;
 
 use App\Command\Mollie\MollieConfigModeCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Mollie\MollieConfigModeType;
 use App\Repository\SecretRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MollieConfigController extends AbstractController
+class MollieConfigController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -85,20 +85,14 @@ class MollieConfigController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'mollie_config.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'mollie_config_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'mollie_config_warning',
         );
       }
 

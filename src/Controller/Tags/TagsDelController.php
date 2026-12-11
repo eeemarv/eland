@@ -3,8 +3,8 @@
 namespace App\Controller\Tags;
 
 use App\Command\Tags\TagsDefCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Tags\TagsDefType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\TagRepository;
@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class TagsDelController extends AbstractController
+class TagsDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -83,14 +83,11 @@ class TagsDelController extends AbstractController
         'tag' => $command,
       ]);
 
-      $this->addFlash(
-        type:'success',
-        message: [
-          'key' => 'tags.del.flash.success',
-          'params'  => [
-            'tag' => $tag,
-          ],
-          'is_raw' => true,
+      $this->add_flash_success(
+        key: 'tags_del_success',
+        is_raw: true,
+        params: [
+          'tag' => $tag,
         ],
       );
 

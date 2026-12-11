@@ -40,6 +40,7 @@ class TagsDefType extends AbstractType
       'route_params' => [
         'tag_type'  => $tag_type,
       ],
+      'ignore_value'  => $options['ignore_txt'],     
       ...$opt_ary,
     ]);
 
@@ -60,8 +61,8 @@ class TagsDefType extends AbstractType
   {
     $resolver->setDefault('del', false);
     $resolver->setAllowedTypes('del', 'bool');
-    $resolver->setDefault('txt_omit', '');
-    $resolver->setAllowedTypes('txt_omit', 'string');
+    $resolver->setDefault('ignore_txt', null);
+    $resolver->setAllowedTypes('ignore_txt', ['null', 'string']);
     $resolver->setDefault('tag_type', null);
     $resolver->setRequired('tag_type');
     $resolver->setAllowedTypes('tag_type', 'string');

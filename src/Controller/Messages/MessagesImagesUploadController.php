@@ -2,10 +2,10 @@
 
 namespace App\Controller\Messages;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\FormTokenService;
@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesImagesUploadController extends AbstractController
+class MessagesImagesUploadController extends BaseController
 {
     #[SchemaRoute(
         access_level: AccessLevel::User,

@@ -3,12 +3,12 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersHobbiesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersHobbiesType;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -17,7 +17,7 @@ use App\Service\UserCacheService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersHobbiesEditController extends AbstractController
+class UsersHobbiesEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -97,11 +97,10 @@ class UsersHobbiesEditController extends AbstractController
     {
       if ($command->hobbies === $user['hobbies']) 
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_hobbies_edit_warning',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       } 
       else 
@@ -117,15 +116,10 @@ class UsersHobbiesEditController extends AbstractController
           schema: $pp->schema(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_hobbies_edit.flash.success',
-            'params' => [
-              'self' => $_is_self ? 'yes' : 'no',
-              'user' => $user['name'],
-            ]
-          ]
+        $this->add_flash_success(
+          key: 'users_hobbies_edit_success',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       }
 

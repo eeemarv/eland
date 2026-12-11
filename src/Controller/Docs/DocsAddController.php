@@ -3,8 +3,8 @@
 namespace App\Controller\Docs;
 
 use App\Command\Docs\DocsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Docs\DocsAddType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\DocRepository;
@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class DocsAddController extends AbstractController
+class DocsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -72,8 +72,8 @@ class DocsAddController extends AbstractController
       && $form->isValid())
     {
       $file = $command->file;
-      $name = $command->name;
-      $map_name = $command->map_name;
+      $name = $command->name ?? null;
+      $map_name = $command->map_name ?? null;
       $access = $command->access;
 
       $ext = $file->getClientOriginalExtension();
@@ -90,11 +90,15 @@ class DocsAddController extends AbstractController
         $logger->error('doc upload fail: ' . $error,
           ['schema' => $pp->schema()]);
 
-        $this->addFlash('error', 'Fout bij het opladen van het document');
-        return $this->redirectToRoute('docs_add', $pp->ary());
-      }
+        $this->add_flash_error(
+          key: 'docs_add_error',
+        );
 
-      $alert_success_msg = [];
+        return $this->redirectToRoute(
+          route: 'docs_add', 
+          parameters: $pp->ary(),
+        );
+      }
 
       $doc = [
         'filename'		    => $filename,
@@ -122,36 +126,41 @@ class DocsAddController extends AbstractController
             user_id: $su->id(),
             schema: $pp->schema_o(),
           );
-          $alert_success_msg[] = 'Nieuwe map "' . $map_name . '" gecreëerd.';
+
+          $this->add_flash_success(
+            key: 'docs_map_add_success',
+            name: $map_name,
+          );
         }
 
         $doc['map_id'] = $map_id;
-        $alert_success_msg[] = 'Document opgeladen in map "' . $map_name . '"';
-      }
-      else
-      {
-        $alert_success_msg[] = 'Document opgeladen.';
       }
 
+      $this->add_flash_success(
+        key: 'docs_add_success',
+        name: $name ?? $original_filename,
+      );
+  
       $doc_repository->insert_doc(
         doc_ary: $doc,
         schema: $pp->schema_o(),
       );
 
-      foreach ($alert_success_msg as $success)
-      {
-        $this->addFlash('success', $success);
-      }
-
       if (isset($doc['map_id']))
       {
-        return $this->redirectToRoute('docs_map', [
-          ...$pp->ary(),
-          'id' => $map_id,
-        ]);
+        return $this->redirectToRoute(
+          route: 'docs_map', 
+          parameters: [
+            ...$pp->ary(),
+            'id' => $map_id,
+          ],
+        );
       }
 
-      return $this->redirectToRoute('docs', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'docs', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('docs/docs_add.html.twig', [

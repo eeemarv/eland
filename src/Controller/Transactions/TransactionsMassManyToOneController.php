@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsMassManyToOneCommand;
+use App\Controller\BaseController;
 use App\Email\TransactionsMass\ManyToOne\EmailTransactionsMassManyToOneMessage;
 use App\Email\TransactionsMass\ManyToOneCopy\EmailTransactionsMassManyToOneCopyMessage;
 use App\Form\Type\Filter\QTextSearchFilterType;
@@ -23,7 +24,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class TransactionsMassManyToOneController extends AbstractController
+class TransactionsMassManyToOneController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -169,43 +170,26 @@ class TransactionsMassManyToOneController extends AbstractController
         ],
       );
 
-      if (count($amounts)) {
+      $this->add_flash_success(
+        key: 'transactions_mass_many_to_one_success',
+        count: count($amounts),
+        params: [
+          'total_amount'  => array_sum($amounts),
+          'currency'  => $currency,
+          'to_account' => $to_account_str,
+          'oa' => '<a href="' . $to_account_link . '">',
+          'ca' => '</a>',
+          'description' => $description,
+          'service_stuff' => $service_stuff,
+        ],
+        is_raw: true,
+      );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_mass_many_to_one.flash.success',
-            'params' => [
-              'count' => count($amounts),
-              'total_amount'  => array_sum($amounts),
-              'currency'  => $currency,
-              'to_account' => $to_account_str,
-              'oa' => '<a href="' . $to_account_link . '">',
-              'ca' => '</a>',
-              'description' => $description,
-              'service_stuff' => $service_stuff,
-            ],
-            'is_raw' => true,
-          ],
-        );
-        foreach ($amounts as $uid => $amount)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $users[$uid],
-              'user_info' => strtr((string) $amount, '.', ',') . ' ' . $currency,
-            ],
-          );
-        }
-      }
-      else
+      foreach ($amounts as $uid => $amount)
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_success(
+          user: $users[$uid],
+          user_info: strtr((string) $amount, '.', ',') . ' ' . $currency,
         );
       }
 

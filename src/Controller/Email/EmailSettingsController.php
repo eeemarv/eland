@@ -3,6 +3,7 @@
 namespace App\Controller\Email;
 
 use App\Command\UsersConfig\UsersConfigLeavingCommand;
+use App\Controller\BaseController;
 use App\Form\Type\UsersConfig\UsersConfigLeavingType;
 use App\Routing\AccessLevel;
 use App\Routing\NotificationsSubModule;
@@ -10,13 +11,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class EmailSettingsController extends AbstractController
+class EmailSettingsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -59,24 +59,21 @@ class EmailSettingsController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_config_leaving.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'email_settings_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'email_settings_warning',
         );
       }
 
-      return $this->redirectToRoute('users_config_leaving', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'email_settings', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('webpush/webpush_settings.html.twig', [

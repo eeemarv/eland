@@ -22,7 +22,13 @@ class StaticContentExtension
     string $block,
   ):bool
 	{
-		if ($this->static_content_service->get($with_role ? $this->pp->role() : '', $with_route ? $this->pp->route() : '', $block, $this->pp->schema()) !== '')
+		if ($this->static_content_service->get(
+      role: $with_role ? $this->pp->role() : null, 
+      route: $with_route ? $this->pp->route() : null,
+      page_id: null, 
+      block: $block, 
+      schema: $this->pp->schema_o(),
+    ))
 		{
 			return true;
 		}
@@ -53,10 +59,11 @@ class StaticContentExtension
   ):string
 	{
 		return $this->static_content_service->get(
-			$with_role ? $this->pp->role() : '',
-			$with_route ? $this->pp->route() : '',
-			$block,
-			$this->pp->schema()
+      role: $with_role ? $this->pp->role() : null,
+			route: $with_route ? $this->pp->route() : null,
+      page_id: null,
+			block: $block,
+			schema: $this->pp->schema_o()
 		);
 	}
 }

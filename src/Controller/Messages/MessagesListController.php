@@ -3,13 +3,13 @@
 namespace App\Controller\Messages;
 
 use Doctrine\DBAL\Connection as Db;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use App\Cnst\BulkCnst;
 use App\Cnst\MessageTypeCnst;
 use App\Command\Messages\MessagesFilterCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Messages\MessagesFilterType;
 use App\Render\AccountRender;
 use App\Render\LinkRender;
@@ -30,7 +30,7 @@ use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesListController extends AbstractController
+class MessagesListController extends BaseController
 {
     const COLUMNS_DEF_ARY = [
         'offer'  => [

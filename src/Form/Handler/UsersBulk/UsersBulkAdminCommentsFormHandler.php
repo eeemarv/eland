@@ -5,6 +5,7 @@ namespace App\Form\Handler\UsersBulk;
 use App\Command\UsersBulk\UsersBulkAdminCommentsCommand;
 use App\Form\Type\UsersBulk\UsersBulkAdminCommentsType;
 use App\Repository\UserRepository;
+use App\Service\FlashService;
 use App\Service\PageParamsService;
 use App\Service\UserCacheService;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -13,15 +14,17 @@ class UsersBulkAdminCommentsFormHandler extends UsersBulkBaseFormHandler
 {
   public function __construct(
     FormFactoryInterface $form_factory,
-    UserRepository $user_repository,
     PageParamsService $pp,
+    FlashService $flash_service,
+    UserRepository $user_repository,    
     private readonly UserCacheService $user_cache_service,
   )
   {
     parent::__construct(
       form_factory: $form_factory,
-      user_repository: $user_repository,
       pp: $pp,
+      flash_service: $flash_service,
+      user_repository: $user_repository,  
     );
   }
 
@@ -75,10 +78,8 @@ class UsersBulkAdminCommentsFormHandler extends UsersBulkBaseFormHandler
       }
 
       $this->add_flash_success(
-        key: 'users_list.bulk.admin_comments.flash.success',
-        params: [
-          'count' => count($change_ary),
-        ],
+        key: 'users_bulk_admin_comments_success',
+        count: count($change_ary),
       );
 
       foreach ($change_ary as $uid)
@@ -92,10 +93,8 @@ class UsersBulkAdminCommentsFormHandler extends UsersBulkBaseFormHandler
     if (count($no_change_ary))
     {
       $this->add_flash_warning(
-        key: 'users_list.bulk.admin_comments.flash.warning',
-        params: [
-          'count' => count($no_change_ary),
-        ],
+        key: 'users_bulk_admin_comments_warning',
+        count: count($no_change_ary),
       );
 
       foreach ($no_change_ary as $uid)

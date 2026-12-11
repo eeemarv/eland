@@ -2,11 +2,11 @@
 
 namespace App\Controller\WebPush;
 
+use App\Controller\BaseController;
 use App\Repository\WebPushRepository;
 use App\Routing\AccessLevel;
 use App\Routing\NotificationsSubModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -14,7 +14,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class WebPushSubscribeController extends AbstractController
+class WebPushSubscribeController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,

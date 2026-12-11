@@ -3,12 +3,12 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersPeriodicOverviewCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersPeriodicOverviewType;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersPeriodicOverviewEditController extends AbstractController
+class UsersPeriodicOverviewEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -94,11 +94,10 @@ class UsersPeriodicOverviewEditController extends AbstractController
     {
       if ($command->enabled === $enabled)
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_periodic_overview_edit_warning',
+          is_self: $_is_self,
+          name: $user['name'],
         );
       }
       else
@@ -109,16 +108,11 @@ class UsersPeriodicOverviewEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_periodic_overview_edit.flash.success',
-            'params' => [
-              'self'   => $_is_self ? 'yes' : 'no',
-              'switch'   => $command->enabled ? 'on' : 'off',
-              'user'  => $user['name'],
-            ]
-          ],
+        $this->add_flash_success(
+          key: 'users_periodic_overview_edit_success',
+          is_self: $_is_self,
+          is_enabled: $command->enabled,
+          name: $user['name'],
         );
       }
 

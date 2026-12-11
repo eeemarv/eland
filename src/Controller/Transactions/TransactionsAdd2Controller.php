@@ -4,6 +4,7 @@ namespace App\Controller\Transactions;
 
 use App\Cnst\BulkCnst;
 use App\Cnst\MessageTypeCnst;
+use App\Controller\BaseController;
 use App\DTO\Schema;
 use App\Render\AccountRender;
 use App\Render\LinkRender;
@@ -24,7 +25,6 @@ use App\Service\TransactionService;
 use App\Service\TypeaheadService;
 use App\Service\UserCacheService;
 use Doctrine\DBAL\ArrayParameterType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
@@ -34,7 +34,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class TransactionsAdd2Controller extends AbstractController
+class TransactionsAdd2Controller extends BaseController
 {
 /*
     #[SchemaRoute(

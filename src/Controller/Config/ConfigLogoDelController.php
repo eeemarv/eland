@@ -2,6 +2,7 @@
 
 namespace App\Controller\Config;
 
+use App\Controller\BaseController;
 use App\Form\Type\Del\DelType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -9,14 +10,13 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 #[AsController]
-class ConfigLogoDelController extends AbstractController
+class ConfigLogoDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -60,20 +60,14 @@ class ConfigLogoDelController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_logo_del.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_logo_del_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_logo_del_warning',
         );
       }
 

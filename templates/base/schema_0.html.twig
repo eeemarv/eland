@@ -1,10 +1,6 @@
 {%- extends 'base/base.html.twig' -%}
 
 {%- set schema = pp_schema() -%}
-{%- set view_sess_prefix = schema ~ ':' ~ pp_role_short() ~ ':' %}
-{%- set messages_view = app.session.get(view_sess_prefix ~ 'messages_view', 'extended') -%}
-{%- set news_view = app.session.get(view_sess_prefix ~ 'news_view', 'extended') -%}
-{%- set users_view = app.session.get(view_sess_prefix ~ 'users_view', 'list') -%}
 
 {%- block title -%}
 	{{- config_str('system.name') -}}

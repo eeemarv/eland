@@ -2,19 +2,19 @@
 
 namespace App\Controller\PasswordReset;
 
+use App\Controller\BaseController;
 use App\Email\PasswordReset\Confirm\EmailPasswordResetConfirmMessage;
 use App\Repository\EmailSentRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class PasswordResetConfirmUnvalidController extends AbstractController
+class PasswordResetConfirmUnvalidController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

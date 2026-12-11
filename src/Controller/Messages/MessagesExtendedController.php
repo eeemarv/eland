@@ -2,7 +2,7 @@
 
 namespace App\Controller\Messages;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Render\AccountRender;
@@ -13,11 +13,13 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
+use App\Service\ViewService;
+use ContainerS8G9QPV\getValidator_NotCompromisedPasswordService;
 use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesExtendedController extends AbstractController
+class MessagesExtendedController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -83,16 +85,12 @@ class MessagesExtendedController extends AbstractController
     LinkRender $link_render,
     PageParamsService $pp,
     SessionUserService $su,
+    ViewService $view_service,
     string $env_s3_url,
     int|null $user_id = null,
   ):Response
   {
-    $session = $request->getSession();
-
-    $session->set(
-      name: $pp->schema() . ':' . $pp->role_short() . ':messages_view',
-      value: $view,
-    );
+    $view_service->set($view);
 
     $expires_at_enabled = $config_service->get_bool(
       config_id: 'messages.fields.expires_at.enabled',
@@ -240,18 +238,18 @@ class MessagesExtendedController extends AbstractController
     }
 
     return $this->render('messages/messages_extended.html.twig', [
-        'data_list_raw'         => $out,
-        'bulk_actions_raw'      => '',
-        'categories'            => $categories,
-        'row_count'             => $row_count,
-        'is_self'               => $_is_self,
-        'uid'                   => $uid,
-        'cat_id'                => $filter_command->cat ?? null,
-        'filter_form'           => $filter_form,
-        'filtered'              => $filtered,
-        'msgs_filter_collapse'  => $filter_collapse,
-        'count_ary'             => $count_ary,
-        'cat_count_ary'         => $cat_count_ary,
+      'data_list_raw'         => $out,
+      'bulk_actions_raw'      => '',
+      'categories'            => $categories,
+      'row_count'             => $row_count,
+      'is_self'               => $_is_self,
+      'uid'                   => $uid,
+      'cat_id'                => $filter_command->cat ?? null,
+      'filter_form'           => $filter_form,
+      'filtered'              => $filtered,
+      'msgs_filter_collapse'  => $filter_collapse,
+      'count_ary'             => $count_ary,
+      'cat_count_ary'         => $cat_count_ary,
     ]);
   }
 }

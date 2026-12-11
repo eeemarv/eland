@@ -2,10 +2,10 @@
 
 namespace App\Controller\Users;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Command\Users\UsersColsCommand;
+use App\Controller\BaseController;
 use App\Form\Handler\UsersBulk\UsersBulkAccountLeavingFormHandler;
 use App\Form\Handler\UsersBulk\UsersBulkActiveFormHandler;
 use App\Form\Handler\UsersBulk\UsersBulkAdminCommentsFormHandler;
@@ -33,13 +33,14 @@ use App\Service\ConfigService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
+use App\Service\ViewService;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AsController]
-class UsersController extends AbstractController
+class UsersController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -75,6 +76,7 @@ class UsersController extends AbstractController
     ItemAccessService $item_access_service,
     PageParamsService $pp,
     SessionUserService $su,
+    ViewService $view_service,
     UrlGeneratorInterface $url_generator,
     UsersBulkCommentsFormHandler $comments_form_handler,
     UsersBulkAdminCommentsFormHandler $admin_comments_form_handler,
@@ -92,6 +94,8 @@ class UsersController extends AbstractController
     $is_map = $view === 'map';
     $is_tiles = $view === 'tiles';
     $session = $request->getSession();
+
+    $view_service->set($view);
 
     if ($is_map 
       && !$config_service->get_bool(
@@ -148,11 +152,6 @@ class UsersController extends AbstractController
         'POST not allowed'
       );
     }
-
-    $session->set(
-      name: $pp->schema() . ':' . $pp->role_short() . ':users_view',
-      value: $view,
-    );
 
     $full_name_enabled = $config_service->get_bool(
       config_id: 'users.fields.full_name.enabled',

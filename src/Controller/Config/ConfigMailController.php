@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigMailCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigMailType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigMailController extends AbstractController
+class ConfigMailController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -58,20 +58,14 @@ class ConfigMailController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_mail.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_mail_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_mail_warning',
         );
       }
 

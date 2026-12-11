@@ -2,11 +2,11 @@
 
 namespace App\Controller\Index;
 
+use App\Controller\BaseController;
 use App\Email\Index\Contact\EmailIndexContactMessage;
 use App\Email\Index\ContactConfirm\EmailIndexContactConfirmMessage;
 use App\Email\Index\ContactSuccess\EmailIndexContactSuccessMessage;
 use App\Repository\EmailSentRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class IndexContactConfirmController extends AbstractController
+class IndexContactConfirmController extends BaseController
 {
   #[Route(
     path: '/contact/{confirm_token}',

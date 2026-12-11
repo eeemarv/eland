@@ -33,6 +33,7 @@ class UsersAccountType extends AbstractType
 
     $builder->add('code', UniqueCheckType::class, [
       'route' => 'unique_check_account_codes',
+      'ignore_value'  => $options['ignore_code'],
     ]);
 
     if ($limits_enabled)
@@ -47,5 +48,7 @@ class UsersAccountType extends AbstractType
   public function configureOptions(OptionsResolver $resolver):void
   {
     $resolver->setDefault('data_class', UsersAccountCommand::class);
+    $resolver->setDefault('ignore_code', null);
+    $resolver->setAllowedTypes('ignore_code', ['null', 'string']);
   }
 }

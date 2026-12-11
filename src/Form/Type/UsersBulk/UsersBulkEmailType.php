@@ -25,7 +25,7 @@ class UsersBulkEmailType extends AbstractType
   {
     $builder->add('selected', HiddenType::class);
     $builder->add('subject', TextType::class);
-    $builder->add('json_content', HiddenType::class);
+    $builder->add('content', HiddenType::class);
     $builder->add('copy', CheckboxType::class);
     $builder->add('verify', CheckboxType::class);
     $builder->add('submit', SubmitType::class);

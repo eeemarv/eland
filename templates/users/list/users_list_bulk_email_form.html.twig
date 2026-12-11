@@ -27,19 +27,8 @@
   'disabled': not email_enabled,
 }) -}}
 
-{#}
-{{- form_row(bulk_email_form.content, {
-  'label': false,
-  'attr': {
-    'rows': 10,
-    'data-template-vars': constant('App\\Cnst\\BulkCnst::USER_TPL_VARS')|keys|join(',')
-  },
-  'disabled': not email_enabled,
-}) -}}
-{#}
-
-{%- include 'tiptap/edit.html.twig' with {
-  'json_content': bulk_email_form.json_content,
+{%- include 'tiptap/email_editor.html.twig' with {
+  'content': bulk_email_form.content,
   'disabled': not email_enabled,
 } -%}
 

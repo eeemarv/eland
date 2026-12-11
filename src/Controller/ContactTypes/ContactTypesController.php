@@ -2,17 +2,17 @@
 
 namespace App\Controller\ContactTypes;
 
+use App\Controller\BaseController;
 use App\Repository\ContactRepository;
 use App\Routing\AccessLevel;
 use App\Routing\ContactsSubModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ContactTypesController extends AbstractController
+class ContactTypesController extends BaseController
 {
   const PROTECTED = ['mail', 'gsm', 'tel', 'adr', 'web'];
 

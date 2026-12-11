@@ -3,12 +3,12 @@
 namespace App\Controller\Users;
 
 use App\Command\Users\UsersPostcodeCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Users\UsersPostcodeType;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\UsersSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersPostcodeEditController extends AbstractController
+class UsersPostcodeEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -143,11 +143,11 @@ class UsersPostcodeEditController extends AbstractController
     {
       if ($command->postcode === $user['postcode'])
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'users_postcode_edit_warning',
+          is_self: $_is_self,
+          name: $user['name'],
+          mode: $_mode,
         );
       }
       else
@@ -158,18 +158,13 @@ class UsersPostcodeEditController extends AbstractController
           schema: $pp->schema_o(),
         );
 
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_postcode_edit.flash.success',
-            'params' => [
-              'self'   => $_is_self ? 'yes' : 'no',
-              'user'  => $user['name'],
-              'mode'  => $_mode,
-              'old_postcode'  => $user['postcode'],
-              'new_postcode'  => $command->postcode,
-            ]
-          ],
+        $this->add_flash_success(
+          key: 'users_postcode_edit_success',
+          is_self: $_is_self,
+          name: $user['name'],
+          mode: $_mode,
+          old_value: $user['postcode'],
+          new_value: $command->postcode,
         );
       }
 

@@ -32,7 +32,7 @@ final class EmailDispatchHandler
     private readonly string $env_mail_from_address,
     #[Autowire(env: 'MAIL_NOREPLY_ADDRESS')]
     private readonly string $env_mail_noreply_address,
-    #[Target(name: 'no_img_email_sanitizer')]
+    #[Target(name: 'email_sanitizer')]
     private readonly HtmlSanitizerInterface $html_sanitizer,
   ) {}
 
@@ -173,12 +173,12 @@ final class EmailDispatchHandler
       cc_addresses: $message->cc ?? new AddressAry([]),
       reply_to_addresses: $message->reply_to ?? new AddressAry([]),
       confirm_token: $confirm_token,
-      confirm_data: $message->confirm_data,
+      confirm_data: $message->confirm_data ?? null,
       template: $message->template,
       message_class: $message->message_class,
       subject: $subject,
-      bulk_id: $message->bulk_id,
-      mollie_payment_id: $message->mollie_payment_id,
+      bulk_id: $message->bulk_id ?? null,
+      mollie_payment_id: $message->mollie_payment_id ?? null,
       schema: $message->schema
     );
 

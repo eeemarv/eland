@@ -1,9 +1,11 @@
 {%- extends 'categories/base/categories_base.html.twig' -%}
 
-{%- set cancel_route = 'messages' -%}
-{%- set cancel_route_params = {
-  'view': messages_view,
-} %}
+{%- block form_cancel_btn -%}
+  {%- include 'form/cancel_btn.html.twig' with {
+    'cancel_route': 'messages',
+    'cancel_route_parameters': {'view': 'messages'|view_param},
+  } -%}
+{%- endblock form_cancel_btn -%}
 
 {%- block btn_top_add -%}
   {%- include 'include/btn_top/add.html.twig' with {
@@ -43,7 +45,7 @@
       <strong>
           {{- cat.name -}}
           {%- if cat.count > 0 %} (
-              <a href="{{- path('messages', {'f': {'cid': cat.id}}|pp(view: messages_view)) -}}">
+              <a href="{{- path('messages', {'f': {'cid': cat.id}}|pp(view: 'messages'|view_param)) -}}">
                   {{- cat.count -}}
               </a> )
           {%- endif -%}

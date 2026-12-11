@@ -2,11 +2,11 @@
 
 namespace App\Controller\Images;
 
+use App\Controller\BaseController;
 use App\Repository\MessageRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ImagesUploadMessagesController extends AbstractController
+class ImagesUploadMessagesController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -69,7 +69,9 @@ class ImagesUploadMessagesController extends AbstractController
       schema: $pp->schema_o(),
     ))
     {
-      throw $this->createNotFoundException('Messages (offers/wants) module not enabled.');
+      throw $this->createNotFoundException(
+        'Messages (offers/wants) module not enabled.'
+      );
     }
 
     if (!$temp)

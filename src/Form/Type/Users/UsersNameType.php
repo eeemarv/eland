@@ -18,6 +18,7 @@ class UsersNameType extends AbstractType
   {
     $builder->add('name', UniqueCheckType::class, [
       'route' => 'unique_check_usernames',
+      'ignore_value'  => $options['ignore_name'],
     ]);
 
     $builder->add('submit', SubmitType::class);
@@ -26,5 +27,7 @@ class UsersNameType extends AbstractType
   public function configureOptions(OptionsResolver $resolver):void
   {
     $resolver->setDefault('data_class', UsersNameCommand::class);
+    $resolver->setDefault('ignore_name', null);
+    $resolver->setAllowedTypes('ignore_name', ['null', 'string']);
   }
 }

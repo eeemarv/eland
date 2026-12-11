@@ -32,11 +32,10 @@ class UniqueCheckType extends AbstractType
       ],
     );
 
-    $current_value = $form->getViewData();
-
-    if (isset($current_value) && $current_value !== '')
+    $ignore = $options['ignore_value'];
+    if ($ignore !== null && $ignore !== '') 
     {
-      $view->vars['row_attr']['data-unique-check-current-value-value'] = $current_value;
+      $view->vars['row_attr']['data-unique-check-ignore-value-value'] = $ignore;
     }
 
     $view->vars['row_attr']['data-controller'] = 'unique-check';
@@ -53,6 +52,8 @@ class UniqueCheckType extends AbstractType
     $resolver->setDefault('attr', [
       'data-unique-check-target' => 'input',
     ]);
+    $resolver->setDefault('ignore_value', null);
+    $resolver->setAllowedTypes('ignore_value', ['null', 'string']);
   }
 
   public function getParent():string

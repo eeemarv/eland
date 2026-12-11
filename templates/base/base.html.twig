@@ -4,7 +4,7 @@
 {%- set access_allowed = app.request.attributes.get('_access_allowed') -%}
 {%- set route_params = app.request.attributes.get('_route_params') ?? [] -%}
 {%- set query_params = app.request.query.all() -%}
-{%- set all_params = route_params|merge(query_params) -%}
+{%- set all_params = route_params|merge(query_params)|filter((v, k) => not (k starts with '_')) -%}
 
 {%- block assets_add -%}
 {#}

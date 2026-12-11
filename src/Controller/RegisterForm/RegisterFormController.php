@@ -3,6 +3,7 @@
 namespace App\Controller\RegisterForm;
 
 use App\Command\RegisterForm\RegisterFormCommand;
+use App\Controller\BaseController;
 use App\Email\RegisterForm\Confirm\EmailRegisterFormConfirmMessage;
 use App\Form\Type\RegisterForm\RegisterFormType;
 use App\Routing\AccessLevel;
@@ -10,7 +11,6 @@ use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Psr\Log\LoggerInterface;
@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
 
 #[AsController]
-class RegisterFormController extends AbstractController
+class RegisterFormController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Anonymous,

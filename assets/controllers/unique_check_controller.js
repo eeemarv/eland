@@ -1,22 +1,51 @@
 import { Controller } from '@hotwired/stimulus';
 
+let fetchQueueChain = Promise.resolve();
 export default class extends Controller {
   static values = {
     url: String,
-    currentValue: String
-  }
-  static targets = ['input', 'helpText']
+    ignoreValue: String
+  };
+  static targets = ['input', 'helpText'];
 
   async connect() {
-    const response = await fetch(this.urlValue);
-    const data = await response.json();
+    // Disable browser native autocomplete to prevent overlapping suggestions
+    this.inputTarget.setAttribute('autocomplete', 'off');
 
-    // Filter value to ignore (edit mode)
-    const ignore = this.currentValueValue.toLowerCase();
-    this.existingValues = data.filter(v => v.toLowerCase() !== ignore);
+    this.existingValues = null;
+
+    // Defer fetch
+    if (document.readyState !== 'complete') {
+      await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+    }
+
+    fetchQueueChain = fetchQueueChain.then(async () => {
+
+      try {
+        const response = await fetch(this.urlValue, {
+          headers: { 'Accept': 'application/json' },
+          method: "GET",
+        });
+        if (!response.ok){
+          throw new Error(`HTTP ${response.status} for ${this.urlValue}`); 
+        } 
+        const data = await response.json();
+        const dataAry = Array.isArray(data) ? data : [];
+        const ignore = this.ignoreValueValue.toLowerCase();
+        this.existingValues = dataAry.filter(v => v.toLowerCase() !== ignore);
+      } catch (e) {
+        console.error('unique-check: fetch failed', e);
+        this.existingValues = [];   // fail closed: no suggestions, no false errors
+      }
+    });
+
+    await fetchQueueChain;
   }
 
   check() {
+    if (!this.existingValues){
+      return;
+    }
     const value = this.inputTarget.value.trim().toLowerCase();
     const parent = this.inputTarget.closest('.form-group');
 

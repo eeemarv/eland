@@ -2,10 +2,10 @@
 
 namespace App\Controller\Messages;
 
+use App\Controller\BaseController;
 use App\Routing\AccessLevel;
 use App\Routing\MessagesSubModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
@@ -13,7 +13,7 @@ use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesExtendController extends AbstractController
+class MessagesExtendController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,

@@ -3,12 +3,11 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsAutoMinLimitCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsAutoMinLimitType;
 use App\Routing\AccessLevel;
 use App\Routing\LimitsSubModule;
 use App\Routing\SchemaRoute;
-use App\Routing\TransactionsSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -17,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsAutoMinLimitController extends AbstractController
+class TransactionsAutoMinLimitController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -40,6 +39,7 @@ class TransactionsAutoMinLimitController extends AbstractController
       command: $command,
       schema: $pp->schema_o(),
     );
+    $org_command = clone $command;
 
     $form = $this->createForm(
       type: TransactionsAutoMinLimitType::class,
@@ -59,24 +59,23 @@ class TransactionsAutoMinLimitController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_autominlimit.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'transactions_autominlimit_success',
+          old_value: $org_command->percentage,
+          new_value: $command->percentage,
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'transactions_autominlimit_warning',
         );
       }
 
-      return $this->redirectToRoute('transactions_autominlimit', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'transactions_autominlimit', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('transactions/transactions_autominlimit.html.twig', [

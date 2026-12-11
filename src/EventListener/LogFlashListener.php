@@ -2,6 +2,7 @@
 
 namespace App\EventListener;
 
+use App\DTO\FlashMessage;
 use App\Service\PageParamsService;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -121,48 +122,25 @@ class LogFlashListener
     array $msg_ary,
     string $uri,
     string $schema
-  )
+  ):void
   {
     $text_ary = [];
-    $ln = count($msg_ary);
-    $count = 0;
 
     foreach ($msg_ary as $msg)
     {
-      $count++;
-
       if (is_string($msg))
       {
         $text_ary[] = $msg;
         continue;
       }
 
-      if (isset($msg['user']))
+      if ($msg instanceof FlashMessage)
       {
-        $u_str = $msg['user']['code'] ?? '***';
-        $u_str .= ' ';
-        $u_str .= $msg['user']['name'];
-        if ($count !== $ln)
-        {
-          $u_str .= ',';
-        }
-        $u_str .= ' ';
-        $text_ary[] = $u_str;
+        $text_ary[] = $msg->message->trans($this->translator);
         continue;
       }
 
-      if (!isset($msg['key']))
-      {
-        throw new \Exception('Missing translation key');
-      }
-
-      if (!is_string($msg['key']))
-      {
-        throw new \Exception('Key should be string');
-      }
-
-      $params = $msg['params'] ?? [];
-      $text_ary[] = $this->translator->trans($msg['key'], $params);
+      throw new \Exception('Incompatible message');
     }
 
     $log_msg = '[alert ' . $type . ' ' . $uri . '] ';

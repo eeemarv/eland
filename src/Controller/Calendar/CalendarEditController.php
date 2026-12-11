@@ -2,6 +2,7 @@
 
 namespace App\Controller\Calendar;
 
+use App\Controller\BaseController;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +16,7 @@ use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CalendarEditController extends AbstractController
+class CalendarEditController extends BaseController
 {
     public function __invoke(
         Request $request,

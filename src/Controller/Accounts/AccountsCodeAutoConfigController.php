@@ -6,6 +6,7 @@ use App\Cnst\BulkCnst;
 use App\Cnst\MessageTypeCnst;
 use App\Command\Transactions\TransactionsAddCommand;
 use App\Command\Transactions\TransactionsAddExternalCommand;
+use App\Controller\BaseController;
 use App\DTO\Schema;
 use App\Form\Type\Transactions\TransactionsAddExternalType;
 use App\Form\Type\Transactions\TransactionsAddType;
@@ -28,14 +29,13 @@ use App\Service\SystemsService;
 use App\Service\TransactionService;
 use App\Service\TypeaheadService;
 use App\Service\UserCacheService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class AccountsCodeAutoConfigController extends AbstractController
+class AccountsCodeAutoConfigController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -160,11 +160,8 @@ class AccountsCodeAutoConfigController extends AbstractController
       $command = $form->getData();
 
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'transactions.flash.success',
-        ],
+      $this->add_flash_success(
+        key: 'transactions.flash.success',
       );
 
       return $this->redirectToRoute('transactions', $pp->ary());

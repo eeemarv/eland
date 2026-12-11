@@ -2,6 +2,7 @@
 
 namespace App\ConsoleCommand;
 
+use App\DTO\Schema;
 use App\Service\StaticContentService;
 use App\Service\SystemsService;
 use App\Service\UserCacheService;
@@ -41,7 +42,7 @@ class ClearRedisCacheConsoleCommand extends Command
 
     foreach ($schemas as $schema)
     {
-      $this->static_content_service->clear_cache($schema);
+      $this->static_content_service->clear_cache(new Schema($schema));
       $this->user_cache_service->clear_all($schema);
     }
 

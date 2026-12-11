@@ -1,5 +1,6 @@
-{{- form_start(bulk_email_form, {'attr': {'novalidate': 'novalidate'}}) -}}
-{{- form_errors(bulk_email_form) -}}
+{%- include 'component/bulk_check_table/form_start.html.twig' with {
+  'form': bulk_email_form,
+} -%}
 
 {%- set email_enabled = config_bool('mail.enabled') -%}
 
@@ -34,8 +35,6 @@
   </div>
 {%- endif -%}
 
-{{- form_widget(bulk_email_form.selected) -}}
-
 {{- form_row(bulk_email_form.subject, {
   'label': false,
   'attr': {
@@ -45,14 +44,11 @@
   'disabled': not email_enabled,
 }) -}}
 
-{{- form_row(bulk_email_form.content, {
-  'label': false,
-  'attr': {
-    'rows': 10,
-    'data-template-vars': constant('App\\Cnst\\BulkCnst::MOLLIE_TPL_VARS')|keys|join(',')
-  },
+
+{%- include 'tiptap/email_editor.html.twig' with {
+  'content': bulk_email_form.content,
   'disabled': not email_enabled,
-}) -}}
+} -%}
 
 <p>
   <b>

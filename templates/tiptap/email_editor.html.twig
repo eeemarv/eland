@@ -1,0 +1,169 @@
+<div data-controller="tiptap-email" class="tiptap">
+  {# toolbar #}
+  <div class="btn-toolbar tiptap-toolbar mb-2" role="toolbar" aria-label="Toolbar with button groups">
+    <div class="btn-group">
+      <button type="button"
+        data-tiptap-email-target="button"
+        data-action="tiptap-email#undo"
+        data-format="undo"
+        class="btn btn-default btn-sm"
+        title="{{- 'editor.undo'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:undo-2" />
+      </button>
+      <button type="button"
+        data-tiptap-email-target="button"
+        data-action="tiptap-email#redo"
+        data-format="redo"
+        class="btn btn-default btn-sm"
+        title="{{- 'editor.redo'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:redo-2" />
+      </button>
+    </div>
+
+
+    <div class="btn-group">
+      <button
+        type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#toggleBold"
+        data-tiptap-email-target="button"
+        data-format="bold"
+        title="{{- 'editor.bold'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:bold" />
+      </button>
+      <button type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#toggleItalic"
+        data-tiptap-email-target="button"
+        data-format="italic"
+        title="{{- 'editor.italic'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:italic" />
+      </button>
+
+      <button type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#toggleUnderline"
+        data-tiptap-email-target="button"
+        data-format="underline"
+        title="{{- 'editor.underline'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:underline" />
+      </button>
+    </div>
+
+    <div class="btn-group">
+      <button type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#toggleBulletList"
+        data-tiptap-email-target="button"
+        data-format="bulletList"
+        title="{{- 'editor.list_bullet'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:list" />
+      </button>
+      <button type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#toggleOrderedList"
+        data-tiptap-email-target="button"
+        data-format="orderedList"
+        title="{{- 'editor.list_ordered'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:list-ordered" />
+      </button>
+    </div>
+
+    <div class="btn-group">
+      <button type="button"
+        class="btn btn-default btn-sm"
+        data-action="tiptap-email#openLinkModal"
+        data-tiptap-email-target="button"
+        data-format="link"
+        title="{{- 'editor.link'|trans -}}"
+      >
+        <twig:ux:icon name="lucide:link" />
+      </button>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <twig:ux:icon name="lucide:user-cog" /><span class="caret"></span>
+      </button>
+      <ul class="dropdown-menu">
+        {# Bootstrap 3 uses <a>, Bootstrap 5 uses <button> with .dropdown-item #}
+        <li class="dropdown-header">
+          {{- 'email.vars'|trans -}}
+        </li>
+        <li>
+          <button type="button" class="dropdown-item btn-link" 
+              data-action="click->tiptap-email#insertPlaceholder" 
+              data-tiptap-email-placeholder-param="{{ '{{  name }}' }}">
+            {{ '{{ name }}' }} <em>{{ 'label.username'|trans }}</em>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item btn-link" 
+              data-action="click->tiptap-email#insertPlaceholder" 
+              data-tiptap-email-placeholder-param="{{ '{{ code }}' }}">
+            {{ '{{ code }}' }} <em>{{ 'label.account_code'|trans }}</em>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  {# editor #}
+  <div data-tiptap-email-target="editor"
+    class="editor-container">
+  </div>
+
+  {{- form_widget(content, {
+    'attr': {
+      'data-tiptap-email-target': 'input',
+    },
+    'disabled': disabled|default(false),
+  }) -}}
+
+  {{- form_errors(content) -}}
+
+  {#} Link Modal {#}
+  <div class="modal fade" data-tiptap-email-target="modal" tabindex="-1" role="dialog" aria-labelledby="tiptapLinkModalLabel"
+    data-action="keydown.enter->tiptap-email#handleModalEnter"
+  >
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          <h4 class="modal-title" id="tiptapLinkModalLabel">Link invoegen</h4>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="linkText">Tekst om te tonen</label>
+            {#} no name attribute to prevent form pollution {#}
+            <input type="text" data-tiptap-email-target="inputText" class="form-control" id="linkText">
+          </div>
+          <div class="form-group">
+            <label for="linkUrl">Naar welke URL moet deze link verwijzen?</label>
+            <input type="url" data-tiptap-email-target="inputUrl" class="form-control" id="linkUrl" placeholder="https://" />
+          </div>
+          <div class="checkbox">
+            <label>
+              <input type="checkbox" data-tiptap-email-target="inputBlank" /> Openen in een nieuw venster
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal">Annuleren</button>
+            <button type="button" class="btn btn-primary" data-action="click->tiptap-email#applyLink">Link invoegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

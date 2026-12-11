@@ -52,11 +52,14 @@ final class EmailMollieConfirmationHandler
       $to_ary[] = new Address($email, $payment['name']);
     }
 
+    $user = $payment['user'];
+    $description_prefix = isset($user['code']) ? $user['code'] . ' ' : '';
+
     $context = [
       'amount'          => strtr($payment['amount'], '.', ',') . ' EUR',
-      'description'     => $payment['code'] . ' ' . $payment['description'],
-      'code'            => $payment['code'],
-      'name'            => $payment['name'],
+      'description'     => $description_prefix . $payment['description'],
+      'code'            => $user['code'] ?? null,
+      'name'            => $user['name'],
     ];
 
     $m_dispatch = new EmailDispatchMessage(

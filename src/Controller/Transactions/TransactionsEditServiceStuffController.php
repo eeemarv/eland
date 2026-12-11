@@ -3,13 +3,13 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsEditServiceStuffCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsEditServiceStuffType;
 use App\Repository\TransactionLogRepository;
 use App\Repository\TransactionRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\TransactionsSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\PageParamsService;
@@ -17,7 +17,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsEditServiceStuffController extends AbstractController
+class TransactionsEditServiceStuffController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -76,11 +76,8 @@ class TransactionsEditServiceStuffController extends AbstractController
       $new_service_stuff = $service_stuff === 'null_service_stuff' ? null : $service_stuff;
       if ($old_service_stuff === $new_service_stuff)
       {
-         $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_warning(
+          key: 'transactions_edit_service_stuff_warning',
         );
 
         return $this->redirectToRoute(
@@ -110,15 +107,8 @@ class TransactionsEditServiceStuffController extends AbstractController
         old_data: ['service_stuff' => $old_service_stuff],
       );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'transactions_edit_service_stuff.flash.success',
-          'params' => [
-            'old_service_stuff' => $old_service_stuff,
-            'new_service_stuff' => $new_service_stuff,
-          ],
-        ],
+      $this->add_flash_success(
+        key: 'transactions_edit_service_stuff_success',
       );
 
       return $this->redirectToRoute(

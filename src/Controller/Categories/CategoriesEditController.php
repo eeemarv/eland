@@ -3,8 +3,8 @@
 namespace App\Controller\Categories;
 
 use App\Command\Categories\CategoriesNameCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Categories\CategoriesNameType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\CategoryRepository;
@@ -15,7 +15,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CategoriesEditController extends AbstractController
+class CategoriesEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -49,6 +49,7 @@ class CategoriesEditController extends AbstractController
     $command = new CategoriesNameCommand();
     $command->id = $id;
     $command->name = $category['name'];
+    $org_command = clone $command;
 
     $form = $this->createForm(CategoriesNameType::class, $command);
     $form->handleRequest($request);
@@ -58,15 +59,32 @@ class CategoriesEditController extends AbstractController
     {
       $name= $command->name;
 
-      $category_repository->update_name(
-        id: $id,
-        name: $name,
-        schema: $pp->schema_o(),
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'categories_edit_warning',
+          name: $name,
+        );
+      }
+      else
+      {
+        $category_repository->update_name(
+          id: $id,
+          name: $name,
+          schema: $pp->schema_o(),
+        );
+
+        $this->add_flash_success(
+          key: 'categories_edit_success',
+          old_value: $org_command->name,
+          new_value: $name,
+        );
+      }
+
+      return $this->redirectToRoute(
+        route: 'categories', 
+        parameters: $pp->ary(),
       );
-
-      $this->addFlash('success', 'Naam van Categorie aangepast van "' . $category['name'] . '" naar "' . $name . '".');
-
-      return $this->redirectToRoute('categories', $pp->ary());
     }
 
     return $this->render('categories/categories_edit.html.twig', [

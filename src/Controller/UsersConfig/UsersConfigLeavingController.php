@@ -3,6 +3,7 @@
 namespace App\Controller\UsersConfig;
 
 use App\Command\UsersConfig\UsersConfigLeavingCommand;
+use App\Controller\BaseController;
 use App\Form\Type\UsersConfig\UsersConfigLeavingType;
 use App\Routing\AccessLevel;
 use App\Routing\AccountsSubModule;
@@ -10,13 +11,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersConfigLeavingController extends AbstractController
+class UsersConfigLeavingController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -39,7 +39,9 @@ class UsersConfigLeavingController extends AbstractController
       schema: $pp->schema_o(),
     ))
     {
-      throw $this->createNotFoundException('Leaving users not enabled.');
+      throw $this->createNotFoundException(
+        'Leaving users not enabled.'
+      );
     }
 
     $command = new UsersConfigLeavingCommand();
@@ -67,24 +69,21 @@ class UsersConfigLeavingController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'users_config_leaving.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'users_config_leaving_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'users_config_leaving_warning',
         );
       }
 
-      return $this->redirectToRoute('users_config_leaving', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'users_config_leaving', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('users_config/users_config_leaving.html.twig', [

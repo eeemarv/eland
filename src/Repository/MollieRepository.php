@@ -2,7 +2,6 @@
 
 namespace App\Repository;
 
-use App\Command\Mollie\MollieFilterCommand;
 use App\DTO\Schema;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection as Db;
@@ -123,21 +122,26 @@ class MollieRepository
   ):array|false
   {
     $res = $this->db->executeQuery('select p.*,
-      u.code, u.name,
       r.description,
-      coalesce(jsonb_agg(c.value) filter(where c.value is not null), \'[]\') as email_addresses
+      emails.email_addresses
       from ' . $schema->str() . '.mollie_payments p
       inner join ' . $schema->str() . '.mollie_payment_requests r
         on p.request_id = r.id
       inner join ' . $schema->str() . '.users u
         on p.user_id = u.id
-      left join ' . $schema->str() . '.contact c
-        on c.user_id = u.id
-          and c.id_type_contact = (select t.id
-            from ' . $schema->str() . '.type_contact t
+
+      left join lateral (
+        select coalesce(jsonb_agg(c.value) 
+          filter (where c.value is not null), \'[]\') 
+          as email_addresses
+        from ' . $schema->str() . '.contact c
+        where c.user_id = p.user_id
+          and c.id_type_contact = (select t.id 
+            from ' . $schema->str() . '.type_contact t 
             where t.abbrev = \'mail\')
-      where p.id = :payment_id
-      group by p.id, u.code, u.name, r.description', [
+      ) emails on true 
+ 
+      where p.id = :payment_id', [
         'payment_id' => $payment_id,
       ], [
         'payment_id' => Types::INTEGER,
@@ -150,12 +154,12 @@ class MollieRepository
       return false;
     }
 
-    $row['email_addresses'] = json_decode($row['email_addresses']);
+    $row['email_addresses'] = json_decode($row['email_addresses'], true);
 
     return $row;
   }
 
-  public function get_payments_with_email_addresses(
+  public function get_selected(
     array $payment_ids,
     Schema $schema
   ):array
@@ -163,21 +167,35 @@ class MollieRepository
     $payments = [];
 
     $res = $this->db->executeQuery('select p.*,
-      u.code, u.name,
       r.description,
-      coalesce(jsonb_agg(c.value) filter(where c.value is not null), \'[]\') as email_addresses
+      json_build_object(
+        \'id\', u.id,
+        \'code\', u.code,
+        \'name\', u.name,
+        \'is_active\', u.is_active,
+        \'activated_at\', u.activated_at,
+        \'is_leaving\', u.is_leaving,
+        \'remote_email\', u.remote_email,
+        \'remote_schema\', u.remote_schema
+      ) as user,
+      emails.email_addresses
       from ' . $schema->str() . '.mollie_payments p
       inner join ' . $schema->str() . '.mollie_payment_requests r
         on p.request_id = r.id
       inner join ' . $schema->str() . '.users u
         on p.user_id = u.id
-      left join ' . $schema->str() . '.contact c
-        on c.user_id = u.id
-          and c.id_type_contact = (select t.id
-            from ' . $schema->str() . '.type_contact t
+
+      left join lateral (
+        select coalesce(jsonb_agg(c.value) 
+          filter (where c.value is not null), \'[]\') 
+          as email_addresses
+        from ' . $schema->str() . '.contact c
+        where c.user_id = p.user_id
+          and c.id_type_contact = (select t.id 
+            from ' . $schema->str() . '.type_contact t 
             where t.abbrev = \'mail\')
+      ) emails on true 
       where p.id in (:payment_ids)
-      group by p.id, u.code, u.name, r.description
       order by p.created_at desc', [
         'payment_ids' => $payment_ids,
       ], [
@@ -188,7 +206,8 @@ class MollieRepository
     {
       $payments[$row['id']] = [
         ...$row,
-        'email_addresses' => json_decode($row['email_addresses']),
+        'email_addresses' => json_decode($row['email_addresses'], true),
+        'user' => json_decode($row['user'], true),
       ];
     }
 
@@ -288,32 +307,6 @@ class MollieRepository
       'canceled_by' => Types::INTEGER,
       'payment_ids' => ArrayParameterType::INTEGER,
     ]);
-  }
-
-  public function get_canceled_payments(
-    array $payment_ids,
-    Schema $schema,
-  ):array
-  {
-    $payments = [];
-    $res = $this->db->executeQuery('select
-      p.id, p.user_id, p.amount, r.description
-      from ' . $schema->str() . '.mollie_payments p
-      inner join ' . $schema->str() . '.mollie_payment_requests r
-        on p.request_id = r.id
-      where p.id in (:payment_ids)
-        and p.is_canceled
-      order by p.created_at desc', [
-        'payment_ids' => $payment_ids,
-      ], [
-        'payment_ids' => ArrayParameterType::INTEGER,
-      ]);
-
-    while ($row = $res->fetchAssociative())
-    {
-      $payments[$row['id']] = $row;
-    }
-    return $payments;
   }
 
   public function get_filtered_payments(

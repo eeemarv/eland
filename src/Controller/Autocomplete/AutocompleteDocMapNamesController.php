@@ -2,19 +2,18 @@
 
 namespace App\Controller\Autocomplete;
 
+use App\Controller\BaseController;
 use App\Repository\DocRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
-class AutocompleteDocMapNamesController extends AbstractController
+class AutocompleteDocMapNamesController extends BaseController
 {
   use EtagJsonResponseTrait;
 

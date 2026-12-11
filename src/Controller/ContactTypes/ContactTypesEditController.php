@@ -3,20 +3,20 @@
 namespace App\Controller\ContactTypes;
 
 use App\Command\ContactTypes\ContactTypesCommand;
+use App\Controller\BaseController;
 use App\Form\Type\ContactTypes\ContactTypesType;
 use App\Repository\ContactRepository;
 use App\Routing\AccessLevel;
 use App\Routing\ContactsSubModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class ContactTypesEditController extends AbstractController
+class ContactTypesEditController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -49,6 +49,8 @@ class ContactTypesEditController extends AbstractController
     $command->name = $contact_type['name'];
     $command->abbrev = $contact_type['abbrev'];
 
+    $org_command = clone $command;
+
     $form_options = [
       'validation_groups' => ['edit'],
     ];
@@ -60,24 +62,32 @@ class ContactTypesEditController extends AbstractController
     if ($form->isSubmitted()
       && $form->isValid())
     {
-      $contact_repository->update_contact_type(
-        id: $id,
-        abbrev: $command->abbrev,
-        name: $command->name,
-        schema: $pp->schema_o(),
-      );
+      if ($org_command == $command)
+      {
+        $this->add_flash_warning(
+          key: 'contact_types_edit_warning',
+          name: $command->name,
+        );        
+      }
+      else
+      {
+        $contact_repository->update_contact_type(
+          id: $id,
+          abbrev: $command->abbrev,
+          name: $command->name,
+          schema: $pp->schema_o(),
+        );
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'contact_types_edit.flash.success',
-          'params'  => [
-            'name'  => $command->name,
-          ]
-        ] ,
-      );
+        $this->add_flash_success(
+          key: 'contact_types_edit_success',
+          name: $command->name,
+        );        
+      }
 
-      return $this->redirectToRoute('contact_types', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'contact_types', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('contact_types/contact_types_edit.html.twig', [

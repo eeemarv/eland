@@ -2,6 +2,7 @@
 
 namespace App\Controller\Logout;
 
+use App\Controller\BaseController;
 use App\Repository\LogoutRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -9,14 +10,13 @@ use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class LogoutController extends AbstractController
+class LogoutController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,
@@ -43,7 +43,7 @@ class LogoutController extends AbstractController
     {
       if ($user_id === 'master')
       {
-          continue;
+        continue;
       }
 
       $logout_repository->insert(
@@ -60,11 +60,8 @@ class LogoutController extends AbstractController
       'schema' => $pp->schema(),
     ]);
 
-    $this->addFlash(
-      type: 'success',
-      message: [
-        'key' => 'logout.flash.success',
-      ],
+    $this->add_flash_success(
+      key: 'logout_success',
     );
 
     if (!$pp->org_schema())

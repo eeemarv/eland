@@ -2,19 +2,19 @@
 
 namespace App\Controller\Calendar;
 
+use App\Controller\BaseController;
 use App\Render\LinkRender;
 use App\Service\ConfigService;
 use App\Service\DateFormatService;
 use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use Doctrine\DBAL\ArrayParameterType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class CalendarListController extends AbstractController
+class CalendarListController extends BaseController
 {
     public function __invoke(
         Db $db,

@@ -2,6 +2,7 @@
 
 namespace App\Controller\Users;
 
+use App\Controller\BaseController;
 use App\Render\LinkRender;
 use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
@@ -9,13 +10,12 @@ use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class UsersImageDelController extends AbstractController
+class UsersImageDelController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

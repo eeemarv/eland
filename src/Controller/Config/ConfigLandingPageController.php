@@ -3,11 +3,11 @@
 namespace App\Controller\Config;
 
 use App\Command\Config\ConfigLandingPageCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Config\ConfigLandingPageType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ConfigLandingPageController extends AbstractController
+class ConfigLandingPageController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -56,24 +56,21 @@ class ConfigLandingPageController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'config_landing_page.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'config_landing_page_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'config_landing_page_warning',
         );
       }
 
-      return $this->redirectToRoute('config_landing_page', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'config_landing_page', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('config/config_landing_page.html.twig', [

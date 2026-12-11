@@ -2,18 +2,18 @@
 
 namespace App\Controller\Transactions;
 
+use App\Controller\BaseController;
 use App\Repository\TransactionLogRepository;
 use App\Repository\TransactionRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
 use App\Service\PageParamsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsShowHistoryController extends AbstractController
+class TransactionsShowHistoryController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,

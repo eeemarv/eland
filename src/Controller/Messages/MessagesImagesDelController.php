@@ -2,7 +2,7 @@
 
 namespace App\Controller\Messages;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Render\LinkRender;
@@ -16,138 +16,146 @@ use Doctrine\DBAL\Connection as Db;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesImagesDelController extends AbstractController
+class MessagesImagesDelController extends BaseController
 {
-    #[SchemaRoute(
-        access_level: AccessLevel::User,
-        module: AppModule::Messages,
-        parent: 'messages_show',
-        path: '/messages/{id}/images/del',
-        name: 'messages_images_del',
-        methods: ['GET', 'POST'],
-    )]
+  #[SchemaRoute(
+    access_level: AccessLevel::User,
+    module: AppModule::Messages,
+    parent: 'messages_show',
+    path: '/messages/{id}/images/del',
+    name: 'messages_images_del',
+    methods: ['GET', 'POST'],
+  )]
 
-    public function __invoke(
-        Request $request,
-        int $id,
-        Db $db,
-        FormTokenService $form_token_service,
-        LinkRender $link_render,
-        PageParamsService $pp,
-        SessionUserService $su,
-        string $env_s3_url
-    ):Response
+  public function __invoke(
+    Request $request,
+    int $id,
+    Db $db,
+    FormTokenService $form_token_service,
+    LinkRender $link_render,
+    PageParamsService $pp,
+    SessionUserService $su,
+    string $env_s3_url,
+  ):Response
+  {
+
+    $errors = [];
+
+    $message = MessagesShowController::get_message($db, $id, $pp->schema());
+
+    if (!($su->is_owner($message['user_id']) || $pp->is_admin()))
     {
+      throw $this->createAccessDeniedException(
+        'No access'
+      );
+    }
 
-        $errors = [];
+    $images = array_values(json_decode($message['image_files'] ?? '[]', true));
 
-        $message = MessagesShowController::get_message($db, $id, $pp->schema());
+    if (!count($images))
+    {
+      $this->addFlash('error', ucfirst($message['label']['offer_want_the']) . ' heeft geen afbeeldingen.');
 
-        if (!($su->is_owner($message['user_id']) || $pp->is_admin()))
+      return $this->redirectToRoute(
+        route: 'messages_show', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $id,
+        ],
+      );
+    }
+
+    if ($request->isMethod('POST'))
+    {
+        if ($error_form = $form_token_service->get_error())
         {
-            throw $this->createAccessDeniedException('No access');
+            $errors[] = $error_form;
         }
 
-        $images = array_values(json_decode($message['image_files'] ?? '[]', true));
-
-        if (!count($images))
+        if (!count($errors))
         {
-            $this->addFlash('error', ucfirst($message['label']['offer_want_the']) . ' heeft geen afbeeldingen.');
+            $db->update($pp->schema() . '.messages', ['image_files' => '[]'], ['id' => $id]);
 
-            return $this->redirectToRoute('messages_show', [
+            $this->addFlash('success', 'De afbeeldingen voor ' . $message['label']['offer_want_this'] .
+                ' zijn verwijderd.');
+
+            return $this->redirectToRoute(
+              route: 'messages_show', 
+              parameters: [
                 ...$pp->ary(),
                 'id' => $id,
-            ]);
+              ],
+            );
         }
 
-        if ($request->isMethod('POST'))
+        foreach ($errors as $error)
         {
-            if ($error_form = $form_token_service->get_error())
-            {
-                $errors[] = $error_form;
-            }
-
-            if (!count($errors))
-            {
-                $db->update($pp->schema() . '.messages', ['image_files' => '[]'], ['id' => $id]);
-
-                $this->addFlash('success', 'De afbeeldingen voor ' . $message['label']['offer_want_this'] .
-                    ' zijn verwijderd.');
-
-                return $this->redirectToRoute('messages_show', [
-                    ...$pp->ary(),
-                    'id' => $id,
-                ]);
-            }
-
-            foreach ($errors as $error)
-            {
-              $this->addFlash('error', $error);
-            }
+          $this->addFlash('error', $error);
         }
-
-        $out = '<div class="row">';
-
-        foreach ($images as $img)
-        {
-            $out .= '<div class="col-xs-6 col-md-3">';
-            $out .= '<div class="thumbnail">';
-            $out .= '<img src="';
-            $out .= $env_s3_url . $img;
-            $out .= '" class="img-rounded">';
-
-            $out .= '<div class="caption">';
-            $out .= '<span class="btn btn-danger" data-img="';
-            $out .= $img;
-            $out .= '" ';
-            $out .= 'data-url="';
-
-            $form_token = $form_token_service->get();
-
-            [$img_base, $ext] = explode('.', $img);
-
-            $out .= $link_render->context_path('messages_images_instant_del', $pp->ary(), [
-                'img'           => $img_base,
-                'ext'           => $ext,
-                'form_token'    => $form_token,
-                'id'            => $id,
-            ]);
-
-            $out .= '" role="button">';
-            $out .= '<i class="fa fa-times"></i> ';
-            $out .= 'Verwijderen</span>';
-            $out .= '</div>';
-            $out .= '</div>';
-            $out .= '</div>';
-        }
-
-        $out .= '</div>';
-
-        $out .= '<form method="post">';
-
-        $out .= '<div class="panel panel-info">';
-        $out .= '<div class="panel-heading">';
-
-        $out .= '<h3>Alle afbeeldingen verwijderen voor ';
-        $out .= $message['label']['offer_want_this'];
-        $out .= ' "';
-        $out .= $message['subject'];
-        $out .= '"?</h3>';
-
-        $out .= $link_render->btn_cancel('messages_show', $pp->ary(), ['id' => $id]);
-
-        $out .= '&nbsp;';
-        $out .= '<input type="submit" value="Alle verwijderen" name="zend" class="btn btn-danger">';
-
-        $out .= $form_token_service->get_hidden_input();
-        $out .= '</form>';
-
-        $out .= '</div>';
-        $out .= '</div>';
-
-        return $this->render('messages/messages_images_del.html.twig', [
-            'content'   => $out,
-            'message'   => $message,
-        ]);
     }
+
+    $out = '<div class="row">';
+
+    foreach ($images as $img)
+    {
+        $out .= '<div class="col-xs-6 col-md-3">';
+        $out .= '<div class="thumbnail">';
+        $out .= '<img src="';
+        $out .= $env_s3_url . $img;
+        $out .= '" class="img-rounded">';
+
+        $out .= '<div class="caption">';
+        $out .= '<span class="btn btn-danger" data-img="';
+        $out .= $img;
+        $out .= '" ';
+        $out .= 'data-url="';
+
+        $form_token = $form_token_service->get();
+
+        [$img_base, $ext] = explode('.', $img);
+
+        $out .= $link_render->context_path('messages_images_instant_del', $pp->ary(), [
+            'img'           => $img_base,
+            'ext'           => $ext,
+            'form_token'    => $form_token,
+            'id'            => $id,
+        ]);
+
+        $out .= '" role="button">';
+        $out .= '<i class="fa fa-times"></i> ';
+        $out .= 'Verwijderen</span>';
+        $out .= '</div>';
+        $out .= '</div>';
+        $out .= '</div>';
+    }
+
+    $out .= '</div>';
+
+    $out .= '<form method="post">';
+
+    $out .= '<div class="panel panel-info">';
+    $out .= '<div class="panel-heading">';
+
+    $out .= '<h3>Alle afbeeldingen verwijderen voor ';
+    $out .= $message['label']['offer_want_this'];
+    $out .= ' "';
+    $out .= $message['subject'];
+    $out .= '"?</h3>';
+
+    $out .= $link_render->btn_cancel('messages_show', $pp->ary(), ['id' => $id]);
+
+    $out .= '&nbsp;';
+    $out .= '<input type="submit" value="Alle verwijderen" name="zend" class="btn btn-danger">';
+
+    $out .= $form_token_service->get_hidden_input();
+    $out .= '</form>';
+
+    $out .= '</div>';
+    $out .= '</div>';
+
+    return $this->render('messages/messages_images_del.html.twig', [
+      'content'   => $out,
+      'message'   => $message,
+    ]);
+  }
 }

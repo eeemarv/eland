@@ -3,11 +3,11 @@
 namespace App\Controller\Chat;
 
 use App\Command\Config\ConfigAdminCommand;
+use App\Controller\BaseController;
 use App\Repository\ChatRepository;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
 use App\Routing\SchemaRoute;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ChatController extends AbstractController
+class ChatController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Guest,

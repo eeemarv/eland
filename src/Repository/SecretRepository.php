@@ -43,10 +43,10 @@ class SecretRepository
     );
 
     $cipher_text = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
-      $value,
-      '',
-      $nonce,
-      $key,
+      message: $value,
+      additional_data: '',
+      nonce: $nonce,
+      key: $key,
     );
 
     $encrypted_value = base64_encode($nonce . $cipher_text);
@@ -91,10 +91,10 @@ class SecretRepository
     $cipher_text = substr($decoded_encrypted_value, $nonce_length);
 
     $decrypted_value = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(
-      $cipher_text,
-      '',
-      $nonce,
-      $key,
+      ciphertext: $cipher_text,
+      additional_data: '',
+      nonce: $nonce,
+      key: $key,
     );
 
     return $decrypted_value;

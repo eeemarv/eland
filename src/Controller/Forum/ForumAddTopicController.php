@@ -3,8 +3,8 @@
 namespace App\Controller\Forum;
 
 use App\Command\Forum\ForumTopicCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Forum\ForumTopicType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\ForumRepository;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class ForumAddTopicController extends AbstractController
+class ForumAddTopicController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -63,7 +63,10 @@ class ForumAddTopicController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Forum onderwerp toegevoegd.');
+      $this->add_flash_success(
+        key: 'forum_add_topic_success',
+        name: $subject,
+      );
 
       return $this->redirectToRoute('forum_topic', [
         ...$pp->ary(),

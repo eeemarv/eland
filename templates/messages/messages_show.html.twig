@@ -72,7 +72,7 @@
     <twig:ux:icon name="lucide:chevron-down"/>
   </a>
 
-  <a href="{{- path('messages', {}|pp(view: messages_view)) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
+  <a href="{{- path('messages', {}|pp(view: 'messages'|view_param)) -}}" class="btn btn-default" title="{{- 'nav.list'|trans -}}">
     <twig:ux:icon name="lucide:newspaper"/>
   </a>
 </div>

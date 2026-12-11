@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsSystemLimitsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsSystemLimitsType;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
@@ -10,13 +11,12 @@ use App\Routing\TransactionsSubModule;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsSystemLimitsController extends AbstractController
+class TransactionsSystemLimitsController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -60,20 +60,14 @@ class TransactionsSystemLimitsController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_system_limits.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'transactions_system_limits_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'transactions_system_limits_warning',
         );
       }
 

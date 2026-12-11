@@ -3,8 +3,8 @@
 namespace App\Controller\News;
 
 use App\Command\News\NewsCommand;
+use App\Controller\BaseController;
 use App\Form\Type\News\NewsType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\NewsRepository;
@@ -16,7 +16,7 @@ use App\Service\SessionUserService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class NewsAddController extends AbstractController
+class NewsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -74,12 +74,18 @@ class NewsAddController extends AbstractController
         schema: $pp->schema_o(),
       );
 
-      $this->addFlash('success', 'Nieuwsbericht opgeslagen.');
+      $this->add_flash_success(
+        key: 'news_add_success',
+        name: $subject, 
+      );
 
-      return $this->redirectToRoute('news_show', [
-        ...$pp->ary(),
-        'id' => $id,
-      ]);
+      return $this->redirectToRoute(
+        route: 'news_show', 
+        parameters: [
+          ...$pp->ary(),
+          'id' => $id,
+        ],
+      );
     }
 
     return $this->render('news/news_add.html.twig', [

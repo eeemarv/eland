@@ -4,7 +4,7 @@ namespace App\Controller\Messages;
 
 use App\Cnst\BulkCnst;
 use App\Cnst\MessageTypeCnst;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -31,7 +31,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class MessagesEditController extends AbstractController
+class MessagesEditController extends BaseController
 {
     #[SchemaRoute(
         access_level: AccessLevel::User,

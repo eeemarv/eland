@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsCurrencyCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsCurrencyType;
 use App\Routing\AccessLevel;
 use App\Routing\AppModule;
@@ -10,13 +11,12 @@ use App\Routing\SchemaRoute;
 use App\Service\ConfigService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsCurrencyController extends AbstractController
+class TransactionsCurrencyController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -59,24 +59,21 @@ class TransactionsCurrencyController extends AbstractController
 
       if ($changed)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_currency.flash.change',
-          ],
+        $this->add_flash_success(
+          key: 'transactions_currency_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'transactions_currency_warning',
         );
       }
 
-      return $this->redirectToRoute('transactions_currency', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'transactions_currency', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('transactions/transactions_currency.html.twig', [

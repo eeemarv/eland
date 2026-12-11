@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsMassOneToManyCommand;
+use App\Controller\BaseController;
 use App\Email\TransactionsMass\OneToMany\EmailTransactionsMassOneToManyMessage;
 use App\Email\TransactionsMass\OneToManyCopy\EmailTransactionsMassOneToManyCopyMessage;
 use App\Form\Type\Filter\QTextSearchFilterType;
@@ -12,7 +13,6 @@ use App\Repository\UserRepository;
 use App\Routing\AccessLevel;
 use App\Routing\SchemaRoute;
 use App\Routing\TransactionsSubModule;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\ConfigService;
@@ -23,7 +23,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsController]
-class TransactionsMassOneToManyController extends AbstractController
+class TransactionsMassOneToManyController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -169,43 +169,26 @@ class TransactionsMassOneToManyController extends AbstractController
         ],
       );
 
-      if (count($amounts)) {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'transactions_mass_one_to_many.flash.success',
-            'params' => [
-              'count' => count($amounts),
-              'total_amount'  => array_sum($amounts),
-              'currency'  => $currency,
-              'from_account' => $from_account_str,
-              'oa' => '<a href="' . $from_account_link . '">',
-              'ca' => '</a>',
-              'description' => $description,
-              'service_stuff' => $service_stuff,
-            ],
-            'is_raw' => true,
-          ],
-        );
+      $this->add_flash_success(
+        key: 'transactions_mass_one_to_many_success',
+        count: count($amounts),
+        params: [
+          'total_amount'  => array_sum($amounts),
+          'currency'  => $currency,
+          'from_account' => $from_account_str,
+          'oa' => '<a href="' . $from_account_link . '">',
+          'ca' => '</a>',
+          'description' => $description,
+          'service_stuff' => $service_stuff,
+        ],
+        is_raw: true,
+      );
 
-        foreach ($amounts as $uid => $amount)
-        {
-          $this->addFlash(
-            type: 'success',
-            message: [
-              'user'  => $users[$uid],
-              'user_info' => strtr((string) $amount, '.', ',') . ' ' . $currency,
-            ],
-          );
-        }
-      }
-      else
+      foreach ($amounts as $uid => $amount)
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ]
+        $this->add_flash_success(
+          user: $users[$uid],
+          user_info: strtr((string) $amount, '.', ',') . ' ' . $currency,
         );
       }
 

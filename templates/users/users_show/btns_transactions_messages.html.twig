@@ -8,7 +8,7 @@
 
   {%- include 'include/btn/btn.html.twig' with {
     'btn_route': 'messages',
-    'btn_route_params': {'uid': id, 'view': messages_view},
+    'btn_route_params': {'uid': id, 'view': 'messages'|view_param},
     'btn_class': ' btn-default btn-block',
     'btn_label': 'users_show.btn.messages.label',
     'btn_label_trans_params': {

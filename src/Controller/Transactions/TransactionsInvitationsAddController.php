@@ -3,6 +3,7 @@
 namespace App\Controller\Transactions;
 
 use App\Command\Transactions\TransactionsInvitationsAddCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Transactions\TransactionsInvitationsAddType;
 use App\Render\AccountRender;
 use App\Repository\AccountRepository;
@@ -14,14 +15,13 @@ use App\Service\ItemAccessService;
 use App\Service\PageParamsService;
 use App\Service\SessionUserService;
 use App\Service\SystemsService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TransactionsInvitationsAddController extends AbstractController
+class TransactionsInvitationsAddController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::User,
@@ -133,14 +133,14 @@ class TransactionsInvitationsAddController extends AbstractController
 
 
 
-      $this->addFlash(
-        type: 'success',
-        message: [
-          'key' => 'transactions.flash.success',
-        ],
+      $this->add_flash_success(
+        key: 'transactions_invitations_add_success',
       );
 
-      return $this->redirectToRoute('transactions', $pp->ary());
+      return $this->redirectToRoute(
+        route: 'transactions', 
+        parameters: $pp->ary(),
+      );
     }
 
     return $this->render('transactions/transactions_invitations_add.html.twig', [

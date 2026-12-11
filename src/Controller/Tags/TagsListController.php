@@ -3,8 +3,8 @@
 namespace App\Controller\Tags;
 
 use App\Command\Tags\TagsListCommand;
+use App\Controller\BaseController;
 use App\Form\Type\Tags\TagsListType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\TagRepository;
@@ -15,7 +15,7 @@ use App\Service\PageParamsService;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
-class TagsListController extends AbstractController
+class TagsListController extends BaseController
 {
   #[SchemaRoute(
     access_level: AccessLevel::Admin,
@@ -75,20 +75,14 @@ class TagsListController extends AbstractController
 
       if ($update_count)
       {
-        $this->addFlash(
-          type: 'success',
-          message: [
-            'key' => 'tags.list.flash.success',
-          ],
+        $this->add_flash_success(
+          key: 'tags_list_success',
         );
       }
       else
       {
-        $this->addFlash(
-          type: 'warning',
-          message: [
-            'key' => 'flash.no_change',
-          ],
+        $this->add_flash_warning(
+          key: 'tags_list_warning',
         );
       }
 
